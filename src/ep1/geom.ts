@@ -61,10 +61,11 @@ export const gaugeGeom = (W: number, H: number) => {
   if (W > H) {
     const total = 2 * r + gap + counterW;
     const left = W / 2 - total / 2;
-    return { cx: left + r, cy: H * 0.34, r, counterLeft: left + 2 * r + gap };
+    return { cx: left + r, cy: H * 0.34, r, counterLeft: left + 2 * r + gap, counterTop: H * 0.34 - 74 };
   }
   // portrait: the gauge is sized from the width so it cannot run off the left edge,
   // and it is centred on the frame with the counter in the corner above it.
   const rp = W * 0.36;
-  return { cx: W / 2, cy: H * 0.34, r: rp, counterLeft: ax(W, H, 0.20) + H * 0.21 + 56 };
+  // no room beside the gauge in portrait, so the counter goes below it, centred
+  return { cx: W / 2, cy: H * 0.34, r: rp, counterLeft: W / 2 - 150 * U, counterTop: H * 0.34 + rp + 40 };
 };

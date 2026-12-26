@@ -247,7 +247,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const sx = ax(W, H, 0.122), top = H * 0.14, bot = H * 0.615;
+  const sx = W > H ? ax(W, H, 0.122) : W * 0.26, top = H * 0.14, bot = H * 0.615;
   const climb = interpolate(local, [0.12, 0.72], [0, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.35, 0.05, 0.25, 1),
   });
@@ -287,12 +287,12 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 
       {/* the aircraft riding the strip, in side elevation, nose right */}
       <g transform={`translate(${sx + 120} ${acY - 44})`}>
-        <Comet len={330 * U} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
+        <Comet len={(W > H ? 330 : 420) * U} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
       </g>
 
       {/* the mark at 35,000 */}
       <g opacity={interpolate(climb, [0.1, 0.35], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
-        <line x1={sx - 44} y1={yFor(35000)} x2={sx + 900 * U} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
+        <line x1={sx - 44} y1={yFor(35000)} x2={sx + 640 * U} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
         {stageNum ? (
           <>
             <text x={sx + 366 * U} y={yFor(35000) - 20 * U} fontFamily="NumAnton" fontSize={54 * U} fill={rgba(theme.cream, 0.95)}>35,000<tspan fontFamily="CapBold" fontSize={22} letterSpacing="0.3em" fill={rgba(theme.hero, 0.9)} dx={14} dy={-2}>FEET</tspan></text>
@@ -302,7 +302,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 
       {/* the clock, thirty seconds */}
       {thin ? (
-        <g transform={`translate(${ax(W, H, 0.667)} ${H * 0.365 + (W > H ? 90 * U : 0)})`}>
+        <g transform={`translate(${W > H ? ax(W, H, 0.667) : W * 0.66} ${W > H ? H * 0.365 + 90 * U : H * 0.50})`}>
           <circle r={180 * U} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
           <circle r={162 * U} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
           {Array.from({ length: 12 }, (_, i) => {
@@ -352,14 +352,14 @@ export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
 
       {/* the mark the cabin is held at, and the line that carries it across the frame */}
       <g opacity={mark}>
-        <line x1={sx - 44} y1={yTop} x2={ax(W, H, 0.80)} y2={yTop} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
-        <text x={ax(W, H, 0.335)} y={yTop - 30} fontFamily="NumAnton" fontSize={62} fill={rgba(theme.cream, 0.96)}>8,000<tspan fontFamily="CapBold" fontSize={26} letterSpacing="0.26em" fill={rgba(theme.hero, 0.92)} dx={16} dy={-4}>FEET</tspan></text>
+        <line x1={sx - 44} y1={yTop} x2={sx + 640 * U} y2={yTop} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
+        <text x={sx + 200 * U} y={yTop - 30} fontFamily="NumAnton" fontSize={62} fill={rgba(theme.cream, 0.96)}>8,000<tspan fontFamily="CapBold" fontSize={26} letterSpacing="0.26em" fill={rgba(theme.hero, 0.92)} dx={16} dy={-4}>FEET</tspan></text>
       </g>
 
       {/* sea level, the other end of the argument */}
       <g opacity={mark}>
         <line x1={sx - 44} y1={ySea} x2={W * 0.50} y2={ySea} stroke={rgba(theme.cream, 0.45)} strokeWidth={3} />
-        <text x={ax(W, H, 0.395)} y={ySea - 26} fontFamily="CapBold" fontSize={30} letterSpacing="0.24em" fill={rgba(theme.cream, 0.8)}>SEA LEVEL</text>
+        <text x={sx + 260 * U} y={ySea - 26} fontFamily="CapBold" fontSize={30} letterSpacing="0.24em" fill={rgba(theme.cream, 0.8)}>SEA LEVEL</text>
       </g>
 
       {/* the distance between them, drawn as the object the eye should land on */}

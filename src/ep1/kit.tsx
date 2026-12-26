@@ -409,7 +409,7 @@ export const Counter: React.FC<{ value: number; label?: string; pop?: number; sh
     <div style={{
       position: "absolute",
       ...(beside
-        ? { left: gaugeGeom(W, H).counterLeft, top: H * 0.30 - 44, textAlign: "left" as const }
+        ? { left: gaugeGeom(W, H).counterLeft, top: gaugeGeom(W, H).counterTop, textAlign: "left" as const }
         : { right: L.type.counterRight, top: L.type.counterTop, textAlign: "right" as const }),
       opacity: on,
       transform: `scale(${1 + 0.16 * (1 - p)})`, transformOrigin: beside ? "0% 60%" : "100% 60%",
