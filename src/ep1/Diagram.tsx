@@ -124,7 +124,10 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
       {/* the two marks, landing */}
       {[{ x: m1, label: "10 JAN", k: land1 }, { x: m2, label: "8 APR", k: land2 }].map((m, i) => (
         <g key={i} opacity={Math.min(1, m.k * 2)} transform={`translate(0 ${-26 * (1 - m.k)})`}>
-          <line x1={m.x} y1={badgeTop + badgeH + 16 * U} x2={m.x} y2={yBot - 84} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
+          {/* portrait stops the stem at the strip's top edge: the amber span already carries
+              the connection through the band, and a stem that ran to the bottom cut through
+              the J and the A on its way there */}
+          <line x1={m.x} y1={badgeTop + badgeH + 16 * U} x2={m.x} y2={wide ? yBot - 84 : yTop} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
           <rect x={Math.min(Math.max(m.x - badgeW / 2, 14), W - badgeW - 14)} y={badgeTop} width={badgeW} height={badgeH} rx={6} fill={rgba("#0C1319", 0.95)}
             stroke={rgba(theme.cream, 0.55)} strokeWidth={3} />
           <text x={Math.min(Math.max(m.x, badgeW / 2 + 14), W - badgeW / 2 - 14)} y={badgeTop + badgeH * 0.68} textAnchor="middle" fontFamily="CapXBold" fontSize={badgeText}
