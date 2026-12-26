@@ -105,7 +105,7 @@ export const boxFit = (H: number, top: number, bottom: number) => {
 // measured content bands, portrait, per beat id: [top, bottom] in px of 1920
 export const MEASURED: Record<number, [number, number]> = {
   0: [300, 684], 1: [539, 1111], 2: [230, 786], 3: [231, 332],
-  4: [304, 1120], 5: [192, 913], 6: [614, 1048], 7: [371, 1046],
+  4: [304, 1120], 5: [192, 913], 6: [259, 1122], 7: [371, 1046],
   8: [152, 1092], 9: [168, 1149], 10: [197, 1191], 11: [197, 1191],
   12: [249, 1253], 13: [246, 1152], 14: [158, 1158], 15: [110, 1261],
 };

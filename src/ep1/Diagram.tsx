@@ -77,11 +77,22 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
   const local = useLocal(start);
   const { fps } = useVideoConfig();
 
-  const bx0 = -W * 0.028, bx1 = W * 1.093;               // the band fills the width
-  const xm = W > H ? 0.085 : 0.041;                 // the first column starts clear of the edge
+  /* portrait grows this beat into the shared box: the strip is taller, the month
+     initials are bigger, and the two marks carry a longer stem down into it. The band
+     stops bleeding off the sides and takes the same margin left and right, so the strip
+     no longer runs off the right edge while the badge keeps a left margin. */
+  const wide = W > H;
+  const xm = wide ? 0.085 : 0.055;
   const x0 = W * xm;
-  const yTop = H * 0.40, yBot = H * 0.545;
   const step = (W - 2 * W * xm) / 12;
+  const bleed = wide ? W * 0.028 : W * 0.020;
+  const bx0 = wide ? -W * 0.028 : x0 - bleed, bx1 = wide ? W * 1.093 : x0 + step * 12 + bleed;
+  const yTop = H * (wide ? 0.40 : 0.34), yBot = H * (wide ? 0.545 : 0.585);
+  const letterSize = capP(W, H, wide ? 62 : 92);
+  const letterBase = yBot - (wide ? 52 : 60);
+  const badgeTop = wide ? yTop - 152 * U : H * 0.135;
+  const badgeH = (wide ? 74 : 92) * U, badgeW = (wide ? 176 : 200) * U;
+  const badgeText = wide ? 38 : 46;
   const m1 = x0 + step * 0.5;                // 10 January
   const m2 = x0 + step * 3.5;                // 8 April
   const land1 = spring({ frame: (local - 0.2) * fps, fps, config: L_pop() });
@@ -101,8 +112,8 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
           stroke={rgba(theme.cream, i % 3 === 0 ? 0.30 : 0.12)} strokeWidth={2} />
       ))}
       {months.map((m, i) => (
-        <text key={i} x={x0 + step * (i + 0.5)} y={yBot - 52} textAnchor="middle"
-          fontFamily="CapXBold" fontSize={capP(W, H, 62)} fill={rgba(theme.cream, 0.72)}>{m}</text>
+        <text key={i} x={x0 + step * (i + 0.5)} y={letterBase} textAnchor="middle"
+          fontFamily="CapXBold" fontSize={letterSize} fill={rgba(theme.cream, 0.72)}>{m}</text>
       ))}
 
       {/* the three months between them, filling the band */}
@@ -113,10 +124,10 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
       {/* the two marks, landing */}
       {[{ x: m1, label: "10 JAN", k: land1 }, { x: m2, label: "8 APR", k: land2 }].map((m, i) => (
         <g key={i} opacity={Math.min(1, m.k * 2)} transform={`translate(0 ${-26 * (1 - m.k)})`}>
-          <line x1={m.x} y1={yTop - 40} x2={m.x} y2={yBot - 84} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
-          <rect x={Math.min(Math.max(m.x - 88 * U, 14), W - 190 * U)} y={yTop - 152} width={176 * U} height={74 * U} rx={6} fill={rgba("#0C1319", 0.95)}
+          <line x1={m.x} y1={badgeTop + badgeH + 16 * U} x2={m.x} y2={yBot - 84} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
+          <rect x={Math.min(Math.max(m.x - badgeW / 2, 14), W - badgeW - 14)} y={badgeTop} width={badgeW} height={badgeH} rx={6} fill={rgba("#0C1319", 0.95)}
             stroke={rgba(theme.cream, 0.55)} strokeWidth={3} />
-          <text x={Math.min(Math.max(m.x, 102), W - 102)} y={yTop - 100} textAnchor="middle" fontFamily="CapXBold" fontSize={38}
+          <text x={Math.min(Math.max(m.x, badgeW / 2 + 14), W - badgeW / 2 - 14)} y={badgeTop + badgeH * 0.68} textAnchor="middle" fontFamily="CapXBold" fontSize={badgeText}
             fill={rgba(theme.cream, 0.98)}>{m.label}</text>
         </g>
       ))}
