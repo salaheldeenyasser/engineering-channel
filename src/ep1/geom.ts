@@ -56,16 +56,11 @@ export const roundRect = (x: number, y: number, w: number, h: number, r: number)
 // and the counter sits beside it.
 export const gaugeGeom = (W: number, H: number) => {
   const U = unit(W, H);
-  const r = H * 0.24;
-  const counterW = 300 * U, gap = 70 * U;
-  if (W > H) {
-    const total = 2 * r + gap + counterW;
-    const left = W / 2 - total / 2;
-    return { cx: left + r, cy: H * 0.34, r, counterLeft: left + 2 * r + gap, counterTop: H * 0.34 - 74 };
-  }
-  // portrait: the gauge is sized from the width so it cannot run off the left edge,
-  // and it is centred on the frame with the counter in the corner above it.
-  const rp = W * 0.36;
-  // no room beside the gauge in portrait, so the counter goes below it, centred
-  return { cx: W / 2, cy: H * 0.34, r: rp, counterLeft: W / 2 - 150 * U, counterTop: H * 0.34 + rp + 40 };
+  // the gauge shrinks until the counter fits beside it inside the margins, so the
+  // two always read as one instrument: this gauge has counted one cycle.
+  const counterW = 300 * U, gap = 70 * U, margin = 56 * U;
+  const r = Math.min(H * 0.24, (W - 2 * margin - gap - counterW) / 2);
+  const total = 2 * r + gap + counterW;
+  const left = W / 2 - total / 2;
+  return { cx: left + r, cy: H * 0.34, r, counterLeft: left + 2 * r + gap, counterTop: H * 0.34 - 74 };
 };

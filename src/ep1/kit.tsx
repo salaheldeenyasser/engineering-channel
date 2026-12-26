@@ -394,7 +394,7 @@ export const NumUnit: React.FC<{
 
 /* ---------------- the docked counter ---------------- */
 
-export const Counter: React.FC<{ value: number; label?: string; pop?: number; show?: number }> = ({ value, label = "CYCLES", pop = 0, show }) => {
+export const Counter: React.FC<{ value: number; label?: string; pop?: number; show?: number; withGauge?: boolean }> = ({ value, label = "CYCLES", pop = 0, show, withGauge = false }) => {
   const { W, H } = useCanvas();
   const { L } = useLook();
   const frame = useCurrentFrame();
@@ -404,7 +404,7 @@ export const Counter: React.FC<{ value: number; label?: string; pop?: number; sh
   const p = Math.max(spring({ frame: frame - tickFrame, fps, config: L.spring.counter }), 0.6);
   const on = show === undefined ? interpolate(sec, [0.4, 0.9], [0, 1], { extrapolateRight: "clamp" })
     : interpolate(sec, [show, show + 0.08], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const beside = !!(L as any).layout?.counterBeside;
+  const beside = withGauge || !!(L as any).layout?.counterBeside;
   return (
     <div style={{
       position: "absolute",

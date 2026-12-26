@@ -201,7 +201,7 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
       <ellipse cx={W / 2} cy={band - H * 0.18} rx={W * 0.36} ry={H * 0.19} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
 
       {plane(0.0, W * 0.14, band - H * 0.36, 3.62, "a", 0.8, 0.9)}
-      {plane(0.55, W * 0.50, band - H * 0.24, 4.18, "b", 0.5, 0.6)}
+      {plane(0.55, W * 0.42, band - H * 0.24, 4.18, "b", 0.5, 0.6)}   // nose inside the frame in both cuts
 
       <Label x={W * 0.059} y={H * 0.88} size={26} opacity={0.5}>ROME  1954</Label>
     </svg>

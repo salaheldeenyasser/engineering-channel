@@ -230,7 +230,7 @@ export const Ep1: React.FC = () => {
       <Grade />
 
       {beat.counter !== undefined ? (
-        <Counter value={beat.counter} label={beat.counter === 1 ? "CYCLE" : "CYCLES"} pop={beat.s + 2.62} show={beat.s + 2.45} />
+        <Counter value={beat.counter} label={beat.counter === 1 ? "CYCLE" : "CYCLES"} pop={beat.s + 2.62} show={beat.s + 2.45} withGauge={beat.scene === "gauge"} />
       ) : null}
 
       {L.captions !== false && beat && sec >= beat.s - 0.02 && sec <= beat.e ? <Captions beat={beat} /> : null}
