@@ -225,8 +225,14 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
         </>
       ) : (
         <>
-          {plane(0.0, -W * 0.18, band - H * 0.46, 3.62, "a", 1.35, 1.05)}
-          {plane(0.55, -W * 0.04, band - H * 0.28, 4.18, "b", 1.0, 0.95)}
+          {/* the formation used to open a third of the frame away from the right edge and
+              finish almost on it. The whole path is shifted instead of squeezed: it opens
+              with a 130 px margin on the left and closes with a 130 px margin on the right,
+              and the climb, the break-up and the separation still carry the movement. */}
+          <g transform={`translate(${interpolate(local, [0, 5], [63, -56], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} 0)`}>
+            {plane(0.0, -W * 0.18, band - H * 0.46, 3.62, "a", 1.35, 1.05)}
+            {plane(0.55, -W * 0.04, band - H * 0.28, 4.18, "b", 1.0, 0.95)}
+          </g>
         </>
       )}
       {/* both noses stay inside the frame at the top of the climb in either cut */}

@@ -106,7 +106,9 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
       {/* the name sits in the dark sky left of the origin dot: the rising line never
           reaches it, and it stays off the lit ground band so it keeps its contrast.
           Label boxes are shrink-to-fit, so its width is estimated to end at the dot. */}
-      <Label x={rx0 - (wide ? 22 : 26) - nameSize * 4.3} y={ry0 - nameSize * 1.34} size={nameSize} color={rgba(theme.cream, 1)} opacity={rule} align="left">ROME</Label>
+      {/* portrait pulls the name in to a 70 px margin: a bare word that close to the edge
+          reads as one about to fall off, where a box at the same margin reads as placed */}
+      <Label x={rx0 - (wide ? 22 : 26) - nameSize * 4.3 + (wide ? 0 : 30)} y={ry0 - nameSize * 1.34} size={nameSize} color={rgba(theme.cream, 1)} opacity={rule} align="left">ROME</Label>
     </>
   );
 };
