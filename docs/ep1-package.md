@@ -1,5 +1,7 @@
 # Episode 1 upload package: title and thumbnail
 
+**Format:** the episode is **1920x1080 landscape**. 1080x1920 vertical is the **shorts format only**, rendered from the same components with its own look file (`src/looks/b4v.json`); the shorts are never a crop of the episode. The earlier build of the first minute was vertical by mistake, measured off a style reference rather than decided as a format, and that is corrected here so it cannot come back. The thumbnail is 1280x720 landscape and was always correct: do not "fix" it to match a vertical frame.
+
 Locked by the owner. No further variants.
 
 - Title: WHY AIRPLANE WINDOWS AREN'T ROUND

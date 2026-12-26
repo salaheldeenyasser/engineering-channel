@@ -1,8 +1,10 @@
 # Shot list — Episode 1 in the B4 system
 
-**Why plane windows have rounded corners** · 138 beats · 484.5 s · 1080x1920 · 30 fps
+**Why plane windows have rounded corners** · 138 beats · 484.5 s · 1920x1080 · 30 fps
 
 Every time range below comes from the existing word timings (`timeline.json`, 138 caption cards). The caption engine and the look config are unchanged: this document assigns a staging pattern, a frame, a motion and a number decision to each beat. Nothing here is built yet.
+
+**Format:** the episode is 1920x1080 landscape. 1080x1920 vertical is the shorts format only, rendered from the same components, never a crop of the episode.
 
 ## The pattern set
 
