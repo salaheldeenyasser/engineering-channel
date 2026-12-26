@@ -200,9 +200,21 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
         <ellipse cx={W / 2} cy={band + 40} rx={W * 0.48} ry={H * 0.065} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
       </g>
 
-      {/* a light behind the airport, so the two are silhouettes with a rim */}
-      <ellipse cx={W / 2} cy={band - H * 0.34} rx={W * 0.78} ry={H * 0.52} fill={rgba("#C9DCEA", 0.065)} filter="url(#sheetShadow)" />
-      <ellipse cx={W / 2} cy={band - H * 0.18} rx={W * 0.36} ry={H * 0.19} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
+      {/* a light behind the airport, so the two are silhouettes with a rim. In portrait the
+          same fractions make a near-circular spotlight that swallows the caption, so the
+          ground glow gets its own shape there: low, wide against its height, and sitting
+          under the caption block instead of behind it. */}
+      {wide ? (
+        <>
+          <ellipse cx={W / 2} cy={band - H * 0.34} rx={W * 0.78} ry={H * 0.52} fill={rgba("#C9DCEA", 0.065)} filter="url(#sheetShadow)" />
+          <ellipse cx={W / 2} cy={band - H * 0.18} rx={W * 0.36} ry={H * 0.19} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
+        </>
+      ) : (
+        <>
+          <ellipse cx={W / 2} cy={band - H * 0.44} rx={W * 0.85} ry={H * 0.18} fill={rgba("#C9DCEA", 0.065)} filter="url(#sheetShadow)" />
+          <ellipse cx={W / 2} cy={band - H * 0.01} rx={W * 0.95} ry={H * 0.075} fill={rgba("#E3A93B", 0.12)} filter="url(#sheetShadow)" />
+        </>
+      )}
 
       {wide ? (
         <>
