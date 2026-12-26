@@ -34,3 +34,20 @@ separate list (placement, safe margins, centring, scale); this file is the rest.
 ## Decided against
 - Setting `maxLines` in b4w.json: captions are off in the landscape look, so it would
   change nothing. Two reviewers confirmed independently.
+
+## The wide cut is a crop, not a frame (found at the Rome chart, 00:18)
+`Ep1.tsx` renders every scene inside `AbsoluteFill` with
+`translateY(7%) scale(1.1)` about the frame centre when captions are off, which is the
+wide look. So a scene coordinate is **not** a delivered-frame coordinate in landscape:
+
+    x_frame = 1.1 * x_scene - 0.05 * W
+    y_frame = 1.1 * y_scene + 0.027 * H
+
+(portrait has no such transform). A landscape target chosen as a fraction of H therefore
+lands about 10 per cent low and further down again by 0.027H, and anything placed near
+the bottom of the scene falls outside the delivered frame entirely.
+
+From here every landscape target is written as the fraction we want to see in the
+delivered frame and inverted back into scene space, as the Rome chart now does.
+Beat numbers written before this note were checked against the rendered still, so they
+land correctly in the frame, but their fractions do not mean what they appear to mean.

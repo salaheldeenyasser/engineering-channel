@@ -133,14 +133,27 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const cx = ax(W, H, 0.30), cy = H * 0.34, r = H * 0.24;
+  const wide = W > H;
+  const cx = ax(W, H, 0.30), cy = H * 0.34, r = H * 0.18;
   const runUp = interpolate(local, [0.1, 0.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const runR = interpolate(local, [0.3, 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const p = interpolate(local, [0.55, 1.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.25, 1) });
-  const ghost = interpolate(local, [1.5, 2.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const ghost = interpolate(local, [0.85, 1.35], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const glow = interpolate(local, [1.6, 2.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  const wx0 = cx, wx1 = cx + r + 70 * U, wy0 = cy, wy1 = 470;
+  const wx0 = cx, wx1 = cx + r + 120 * U, wy0 = cy, wy1 = 470;
+  const hx = cx + r * 1.28, hy = cy + r * 1.30;   // the rivet hole, just inside the corner
+  /* the crack runs from the hole back to the corner it came from, wobbling a little,
+     and stops just inside the arc, so it starts and ends on something in frame */
+  const crackPath = (() => {
+    const x0 = hx - 16, y0 = hy - 12;
+    const x1 = cx + r * 0.30, y1 = cy - r * 0.26;
+    const px = -(y1 - y0), py = x1 - x0, n = Math.hypot(px, py) || 1;
+    const w = 0.055 * r;
+    const at = (t: number) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+    const [ax1, ay1] = at(0.34 * p), [bx1, by1] = at(0.68 * p), [ex, ey] = at(p);
+    return `M${x0} ${y0} L${ax1 + (px / n) * w * p} ${ay1 + (py / n) * w * p} L${bx1 - (px / n) * w * p} ${by1 - (py / n) * w * p} L${ex} ${ey}`;
+  })();
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
@@ -166,11 +179,12 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
       <circle cx={cx + r} cy={cy} r={6} fill={rgba(theme.cream, 0.8 * glow)} />
       <circle cx={cx} cy={cy - r} r={6} fill={rgba(theme.cream, 0.8 * glow)} />
 
-      {/* the same hole and the same crack from the macro beat, so the cause carries over */}
+      {/* the same hole and the same crack from the macro beat, so the cause carries over.
+          Both are placed off the corner radius, so the crack starts inside the frame in
+          either cut instead of leaving the bottom of the picture. */}
       <g opacity={ghost}>
-        <circle cx={706} cy={952} r={17} fill="#05070A" stroke={rgba(theme.cream, 0.75)} strokeWidth={3} />
-        <path d={`M690 940 l${-52 * p} ${-46 * p} l${-46 * p} ${-20 * p} l${-34 * p} ${-32 * p}`}
-          fill="none" stroke={rgba(theme.cream, 0.92)} strokeWidth={4} strokeLinecap="round" />
+        <circle cx={hx} cy={hy} r={17} fill="#05070A" stroke={rgba(theme.cream, 0.75)} strokeWidth={3} />
+        <path d={crackPath} fill="none" stroke={rgba(theme.cream, 0.92)} strokeWidth={4} strokeLinecap="round" />
       </g>
       </g>
     </svg>
