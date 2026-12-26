@@ -171,7 +171,7 @@ export const Ep1: React.FC = () => {
       case "inflate":
         return (
           <>
-            <Section p={p12} valve={valve12} gap={gap12} airTint={0.22 * valve12} cx={W / 2} cy={H * heroCy} scale={1.52 * heroK} />
+            <Section p={p12} valve={valve12} gap={gap12} airTint={0.22 * valve12} cx={W / 2} cy={H * (W > H ? Math.max(heroCy, 0.44) : heroCy)} scale={1.52 * heroK * (W > H ? 1.26 : 1)} />
           </>
         );
       case "mountain":
