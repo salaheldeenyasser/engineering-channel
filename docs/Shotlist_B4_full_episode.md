@@ -2,7 +2,7 @@
 
 **Why plane windows have rounded corners** · 138 beats · 484.5 s · 1920x1080 · 30 fps
 
-Every time range below comes from the existing word timings (`timeline.json`, 138 caption cards). The caption engine and the look config are unchanged: this document assigns a staging pattern, a frame, a motion and a number decision to each beat. Nothing here is built yet.
+Every time range below comes from the existing word timings (`timeline.json`, 138 caption cards). The caption engine and the look config are unchanged: this document assigns a staging pattern, a frame, a motion and a number decision to each beat. The first minute (beats 1-16) is built and rendered; everything past it is still plan. Beat 13 was changed during the build, and the change is recorded at the end of this document.
 
 **Format:** the episode is 1920x1080 landscape. 1080x1920 vertical is the shorts format only, rendered from the same components, never a crop of the episode.
 
@@ -46,7 +46,7 @@ The rule that keeps it coherent: a shot never mixes a one-point interior with an
 | 10 | 38.0-40.8 | A jet cruises at thirty-five thousand feet | A vertical altitude strip on the left edge, aircraft silhouette at the top mark. | P3 DIAGRAM GROUND | The silhouette slides up the strip and stops at 35,000. Proves height. | Yes, 35,000 |
 | 11 | 41.3-45.7 | Outside, the air is so thin you would last about thirty seconds | Same strip, now with the air density shown as sparse particles thinning upward. | P3 DIAGRAM GROUND | Particles thin as the aircraft climbs; a small clock runs thirty seconds. Proves the hostility outside. | Yes, 30 s |
 | 12 | 46.3-50.6 | So the cabin is pumped up to the pressure you feel at eight thousand feet | The frontal section, interior dark, an inlet valve opening at the crown. | P1 FRONTAL SECTION | Air enters as a soft fill; the section begins to swell. Proves pressurisation as an action. | Yes, 8,000 ft |
-| 13 | 50.9-52.9 | Roughly the top of a mountain | The section sits against a mountain-profile line at the same height on the strip. | P2 NIGHT WIDE | The mountain line settles behind the section. Proves the comparison. | Yes, 8,000 ft |
+| 13 | 50.9-52.9 | Roughly the top of a mountain | An altitude instrument: a vertical scale from 0 to 10,000 ft on the ground plane, a gold dashed mark at 8,000 ft carrying the figure, the cabin section sitting on that mark, sea level labelled at the foot, and a gold bracket spanning the distance between the two marks. | P3 DIAGRAM GROUND, staged on the P2 night ground with the moon and weather suppressed | The mark draws, the section lands on it, then the bracket closes between sea level and the mark. Proves the cabin is held at mountain height. | Yes, 8,000 ft, from the narration (see Changes made during the build, 1) |
 | 14 | 53.0-57.2 | That is a difference of about eight and a quarter pounds per square inch | Close detail on one square inch of skin, outlined, with 8.25 lb of arrows pushing out of it. | P4 CLOSE DETAIL | The patch flexes outward and the arrows grow with it. Proves the load is per square inch. | Yes, 8.25 psi |
 | 15 | 57.4-60.5 | pushing outward on every square inch of the fuselage | Pull back to the frontal section with the same arrows tiled over the whole skin. | P1 FRONTAL SECTION | Arrows multiply outward across the section. Proves it is everywhere at once. | No |
 | 16 | 61.3-63.5 | Add it up over the whole cabin | A tally strip filling along the bottom of frame as the arrows accumulate. | P3 DIAGRAM GROUND | The tally climbs. Proves accumulation. | Yes, running total |
@@ -213,6 +213,10 @@ The rule that keeps it coherent: a shot never mixes a one-point interior with an
 5. **The room of heads (card 126).** Silhouette heads are the closest this style gets to character art, and they will read as a crowd of blobs. Replace with the number alone on the ground and one rig silhouette beside it. The belief is the subject, not the people.
 
 6. **The modern airliner (cards 133-134).** A current airliner side elevation is a lot of new silhouette to draw for two beats. Use the same Comet-derived body with a modern window row and winglet, and say so in the config; nobody will compare silhouettes across eight minutes.
+
+## Changes made during the build
+
+1. **Beat 13, 50.9-52.9 s, "Roughly the top of a mountain."** Planned as a mountain profile behind the section. It was built three times and rejected three times: the mass and the sky kept resolving to the same value, and smoothing the ridge to remove its wireframe look cost it the summit, so it read as soft night hills in a film made of light. The claim was rebuilt in the instrument grammar the episode already uses — the same altitude strip the jet's height is said on — with the scale narrowed to 0-10,000 ft so the gap between sea level and the mark is the subject, and the figure taken from the narration rather than invented. The mountain was not dropped by accident; it was replaced, deliberately, and the replacement says the same thing with a number.
 
 ## What this plan does not decide
 
