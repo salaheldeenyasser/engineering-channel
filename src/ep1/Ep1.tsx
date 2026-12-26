@@ -30,14 +30,17 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
      its own scale: its caption band starts at 0.64H, so 0.60H is as low as the
      ground can go before the band crowds it. */
   const wide = W > H;
-  const horizon = H * (wide ? 0.68 : 0.60);
-  const rx0 = W * (wide ? 0.14 : 0.10), ry0 = horizon - (wide ? 30 : 36);
-  const rx1 = W * (wide ? 0.84 : 0.90), ry1 = H * (wide ? 0.26 : 0.24);
+  /* the wide cut renders the scene through translateY(7%) scale(1.1) about the frame
+     centre (captions off), so a scene point lands at 1.1*y + 0.027H and 1.1*x - 0.05W.
+     The ground target below is the fraction we want to SEE, inverted back to scene space. */
+  const horizon = wide ? (0.70 * H - 0.027 * H) / 1.1 : H * 0.60;
+  const rx0 = W * (wide ? 0.22 : 0.30), ry0 = horizon - (wide ? 30 : 36);
+  const rx1 = W * (wide ? 0.84 : 0.92), ry1 = H * (wide ? 0.26 : 0.24);
   const rl = Math.hypot(rx1 - rx0, ry1 - ry0);
   const rc = (rx1 - rx0) / rl, rs = (ry1 - ry0) / rl;   // unit vector along the trend
   const lw = wide ? 4 : 6;                              // route weight
   const dot = wide ? 9 : 14;                            // origin dot radius
-  const nameSize = wide ? 46 : 66;                      // ROME, large enough to read in portrait
+  const nameSize = wide ? 50 : 62;                      // ROME, large enough to read in portrait
   return (
     <>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
@@ -99,8 +102,10 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
           <circle cx={rx0} cy={ry0} r={dot * 0.39} fill={rgba(theme.cream, 0.8)} />
         </g>
       </svg>
-      {/* the name sits on the ground under the origin dot, where the line cannot cross it */}
-      <Label x={rx0 + 4} y={horizon + (wide ? 20 : 4)} size={wide ? 50 : 58} color={rgba(theme.cream, 1)} opacity={rule} align="left">ROME</Label>
+      {/* the name sits in the dark sky left of the origin dot: the rising line never
+          reaches it, and it stays off the lit ground band so it keeps its contrast.
+          Label boxes are shrink-to-fit, so its width is estimated to end at the dot. */}
+      <Label x={rx0 - (wide ? 22 : 26) - nameSize * 4.3} y={ry0 - nameSize * 1.34} size={nameSize} color={rgba(theme.cream, 1)} opacity={rule} align="left">ROME</Label>
     </>
   );
 };
