@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
-import { unit, ax, windowGeom, cornerGeom, gaugeGeom, roundRect } from "./geom";
+import { unit, ax, windowGeom, cornerGeom, gaugeGeom, roundRect , capP} from "./geom";
 import { rgba, Label, Num, Sheet, SheetDefs, useCanvas, drawn } from "./kit";
 import { Comet } from "./Side";
 
@@ -102,7 +102,7 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
       ))}
       {months.map((m, i) => (
         <text key={i} x={x0 + step * (i + 0.5)} y={yBot - 52} textAnchor="middle"
-          fontFamily="CapXBold" fontSize={62} fill={rgba(theme.cream, 0.72)}>{m}</text>
+          fontFamily="CapXBold" fontSize={capP(W, H, 62)} fill={rgba(theme.cream, 0.72)}>{m}</text>
       ))}
 
       {/* the three months between them, filling the band */}
@@ -289,12 +289,12 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
       {[0, 10000, 20000, 30000, 40000].map((ft) => (
         <g key={ft}>
           <line x1={sx - 26} y1={yFor(ft)} x2={sx + 26} y2={yFor(ft)} stroke={rgba(theme.cream, 0.5)} strokeWidth={2} />
-          <text x={sx - 40} y={yFor(ft) + 11} textAnchor="end" fontFamily="CapBold" fontSize={34}
+          <text x={sx - 40} y={yFor(ft) + 11} textAnchor="end" fontFamily="CapBold" fontSize={capP(W, H, 34)}
             fill={rgba(theme.cream, ft === 0 ? 0.82 : 0.92)}>{ft === 0 ? "0" : `${ft / 1000}k`}</text>
         </g>
       ))}
 
-      <text x={sx - 40} y={top - 26} textAnchor="end" fontFamily="CapBold" fontSize={30} letterSpacing="0.22em"
+      <text x={sx - 40} y={top - 26} textAnchor="end" fontFamily="CapBold" fontSize={capP(W, H, 30)} letterSpacing="0.22em"
         fill={rgba(theme.hero, 0.95)}>FEET</text>
 
       {/* air particles: dense low, thin high */}
@@ -312,7 +312,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
         <line x1={sx - 44} y1={yFor(35000)} x2={sx + 640 * U} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
         {stageNum ? (
           <>
-            <text x={sx + 366 * U} y={yFor(35000) - 20 * U} fontFamily="NumAnton" fontSize={54 * U} fill={rgba(theme.cream, 0.95)}>35,000<tspan fontFamily="CapBold" fontSize={22} letterSpacing="0.3em" fill={rgba(theme.hero, 0.9)} dx={14} dy={-2}>FEET</tspan></text>
+            <text x={sx + 366 * U} y={yFor(35000) - 20 * U} fontFamily="NumAnton" fontSize={capP(W, H, 54 * U)} fill={rgba(theme.cream, 0.95)}>35,000<tspan fontFamily="CapBold" fontSize={capP(W, H, 22)} letterSpacing="0.3em" fill={rgba(theme.hero, 0.9)} dx={14} dy={-2}>FEET</tspan></text>
           </>
         ) : null}
       </g>
@@ -330,7 +330,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
           <line x1={0} y1={0} x2={Math.cos(clock * Math.PI * 2 - Math.PI / 2) * 124 * U} y2={Math.sin(clock * Math.PI * 2 - Math.PI / 2) * 124 * U}
             stroke={rgba(theme.hero, 0.95)} strokeWidth={9} strokeLinecap="round" />
           <circle r={13 * U} fill={rgba(theme.cream, 0.9)} />
-          {stageNum ? <text y={150 * U} textAnchor="middle" fontFamily="NumAnton" fontSize={54 * U} fill={rgba(theme.cream, 0.92)}>{secs} s</text> : null}
+          {stageNum ? <text y={150 * U} textAnchor="middle" fontFamily="NumAnton" fontSize={capP(W, H, 54 * U)} fill={rgba(theme.cream, 0.92)}>{secs} s</text> : null}
         </g>
       ) : null}
     </svg>
@@ -362,7 +362,7 @@ export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
       {[0, 2000, 4000, 6000, 8000, 10000].map((ft) => (
         <g key={ft}>
           <line x1={sx - 26} y1={yFor(ft)} x2={sx + 26} y2={yFor(ft)} stroke={rgba(theme.cream, 0.5)} strokeWidth={2} />
-          <text x={sx - 40} y={yFor(ft) + 10} textAnchor="end" fontFamily="CapBold" fontSize={30}
+          <text x={sx - 40} y={yFor(ft) + 10} textAnchor="end" fontFamily="CapBold" fontSize={capP(W, H, 30)}
             fill={rgba(theme.cream, ft === 0 ? 0.62 : 0.72)}>{ft === 0 ? "0" : `${ft / 1000}k`}</text>
         </g>
       ))}
@@ -370,13 +370,13 @@ export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
       {/* the mark the cabin is held at, and the line that carries it across the frame */}
       <g opacity={mark}>
         <line x1={sx - 44} y1={yTop} x2={sx + 640 * U} y2={yTop} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
-        <text x={sx + 200 * U} y={yTop - 30} fontFamily="NumAnton" fontSize={62} fill={rgba(theme.cream, 0.96)}>8,000<tspan fontFamily="CapBold" fontSize={26} letterSpacing="0.26em" fill={rgba(theme.hero, 0.92)} dx={16} dy={-4}>FEET</tspan></text>
+        <text x={sx + 200 * U} y={yTop - 30} fontFamily="NumAnton" fontSize={capP(W, H, 62)} fill={rgba(theme.cream, 0.96)}>8,000<tspan fontFamily="CapBold" fontSize={capP(W, H, 26)} letterSpacing="0.26em" fill={rgba(theme.hero, 0.92)} dx={16} dy={-4}>FEET</tspan></text>
       </g>
 
       {/* sea level, the other end of the argument */}
       <g opacity={mark}>
         <line x1={sx - 44} y1={ySea} x2={W * 0.50} y2={ySea} stroke={rgba(theme.cream, 0.45)} strokeWidth={3} />
-        <text x={sx + 260 * U} y={ySea - 26} fontFamily="CapBold" fontSize={30} letterSpacing="0.24em" fill={rgba(theme.cream, 0.8)}>SEA LEVEL</text>
+        <text x={sx + 260 * U} y={ySea - 26} fontFamily="CapBold" fontSize={capP(W, H, 30)} letterSpacing="0.24em" fill={rgba(theme.cream, 0.8)}>SEA LEVEL</text>
       </g>
 
       {/* the distance between them, drawn as the object the eye should land on */}

@@ -25,6 +25,11 @@ export const RATIO = {
 // a 1080 short side, so U is 1 in each and objects keep their absolute size.
 export const unit = (W: number, H: number) => Math.min(W, H) / 1080;
 
+/* one portrait type scale. A size chosen for the 1920 wide frame is unreadable on a
+   phone once the frame is 1080 wide, so every small label comes off this floor rather
+   than being nudged one at a time. 0.034W is about 37px at 1080. */
+export const capP = (W: number, H: number, px: number) => (W > H ? px : Math.max(px, W * 0.034));
+
 // every horizontal anchor: the design's offset from centre, kept as an absolute
 // distance. A composition built for the 1080 portrait frame then sits centred in a
 // 1920 landscape frame instead of hugging the portrait centre line.
