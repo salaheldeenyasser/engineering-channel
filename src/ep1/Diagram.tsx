@@ -78,9 +78,10 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
   const { fps } = useVideoConfig();
 
   const bx0 = -W * 0.028, bx1 = W * 1.093;               // the band fills the width
-  const x0 = W * 0.041;                             // the first column starts clear of the edge
+  const xm = W > H ? 0.085 : 0.041;                 // the first column starts clear of the edge
+  const x0 = W * xm;
   const yTop = H * 0.40, yBot = H * 0.545;
-  const step = (W - W * 0.08) / 12;
+  const step = (W - 2 * W * xm) / 12;
   const m1 = x0 + step * 0.5;                // 10 January
   const m2 = x0 + step * 3.5;                // 8 April
   const land1 = spring({ frame: (local - 0.2) * fps, fps, config: L_pop() });
