@@ -442,10 +442,15 @@ export const Label: React.FC<{
   opacity?: number; spacing?: number; align?: "left" | "center" | "right";
 }> = ({ children, x = 0, y = 0, size = 30, color, opacity = 1, spacing = 0.34, align = "left" }) => {
   const { L, theme } = useLook();
+  const { W, H } = useCanvas();
+  /* one portrait type scale: a label set for the 1920 wide frame is unreadable on a phone
+     once the frame is 1080 wide, so portrait gets a floor in frame widths rather than a
+     per-label nudge. 0.034W is about 37px at 1080 and about 12px on a 360 wide phone. */
+  const sizeP = W > H ? size : Math.max(size, W * 0.034);
   return (
     <div style={{
       position: "absolute", left: align === "center" ? 0 : x, right: align === "center" ? 0 : undefined, top: y, opacity, width: align === "left" ? undefined : undefined,
-      fontFamily: L.type.cap, fontSize: size, letterSpacing: `${spacing}em`,
+      fontFamily: L.type.cap, fontSize: sizeP, letterSpacing: `${spacing}em`,
       color: color ?? rgba("#F4EFE6", 0.75), textShadow: "0 6px 18px rgba(0,0,0,0.8)",
       whiteSpace: "nowrap", textAlign: align,
     }}>{children}</div>

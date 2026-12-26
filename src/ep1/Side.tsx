@@ -68,7 +68,9 @@ export const SideScale: React.FC<{ start: number }> = ({ start }) => {
   const hold = interpolate(local, [1.6, 4.3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const S = interpolate(k, [0, 1], [7, 0.80]) * (1 - 0.035 * hold);
   const winA = { x: 700, y: -30 };                        // the window's top-left corner, aircraft units
-  const ax = interpolate(k, [0, 1], [ax(W, H, 0.30), ax(W, H, 0.525)]);
+  /* the local anchor must not shadow the imported ax(), or its own initialiser reads
+     the binding before it exists and the whole beat throws at render time */
+  const axC = interpolate(k, [0, 1], [ax(W, H, 0.30), ax(W, H, 0.525)]);
   const ay = interpolate(k, [0, 1], [H * 0.30, H * 0.360]);
 
   return (
@@ -80,12 +82,12 @@ export const SideScale: React.FC<{ start: number }> = ({ start }) => {
       </defs>
 
       {/* the apron the aircraft stands on: warm light from below, so the skin is lit */}
-      <ellipse cx={ax - 90} cy={H * 0.56} rx={W * 0.46} ry={H * 0.14}
+      <ellipse cx={axC - 90} cy={H * 0.56} rx={W * 0.46} ry={H * 0.14}
         fill={rgba(theme.hero, 0.14)} filter="url(#apronBlur)" />
-      <ellipse cx={ax - 30} cy={H * 0.53} rx={W * 0.20} ry={H * 0.06}
+      <ellipse cx={axC - 30} cy={H * 0.53} rx={W * 0.20} ry={H * 0.06}
         fill={rgba("#F2E4CA", 0.12)} filter="url(#apronBlur)" />
 
-      <g transform={`translate(${ax} ${ay}) scale(${S}) translate(${-winA.x} ${-winA.y})`}>
+      <g transform={`translate(${axC} ${ay}) scale(${S}) translate(${-winA.x} ${-winA.y})`}>
         <Comet len={1000} fill={rgba("#414C56", 0.99)} rim={rgba("#E4EFF6", 0.98)} windowGlow={0.62} />
       </g>
 
