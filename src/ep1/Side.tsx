@@ -148,11 +148,19 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
     });
     const b2 = interpolate(local, [brk + 0.2, brk + 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
     const flash = interpolate(local, [brk, brk + 0.18, brk + 0.5], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    /* the break-up is not one rigid event. Each section lets go 60 ms after the one
+       ahead of it, so the aeroplane comes apart along its length instead of every piece
+       leaving at the same instant. Subtle on purpose: a third of a second end to end. */
+    const lag = 0.06;
+    const bAt = (i: number) => interpolate(local, [brk + i * lag, brk + i * lag + 0.45], [0, 1], {
+      extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.2, 0, 0.4, 1),
+    });
+    const b2At = (i: number) => interpolate(local, [brk + i * lag + 0.2, brk + i * lag + 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
     const pieces = [
-      { x0: 600, x1: 1000, t: { dx: 20 * b + 40 * b2, dy: -20 * b + 80 * b2, rot: -10 * b - 16 * b2, k: 1 + 0.42 * b2 } },
-      { x0: 250, x1: 600, t: { dx: -8 * b - 14 * b2, dy: 8 * b + 150 * b2, rot: 10 * b + 26 * b2, k: 1 - 0.12 * b2 } },
-      { x0: 0, x1: 250, t: { dx: -30 * b - 40 * b2, dy: 20 * b + 190 * b2, rot: 26 * b + 58 * b2, k: 1 - 0.28 * b2 } },
-    ];
+      { x0: 600, x1: 1000, f: (b: number, b2: number) => ({ dx: 20 * b + 40 * b2, dy: -20 * b + 80 * b2, rot: -10 * b - 16 * b2, k: 1 + 0.42 * b2 }) },
+      { x0: 250, x1: 600, f: (b: number, b2: number) => ({ dx: -8 * b - 14 * b2, dy: 8 * b + 150 * b2, rot: 10 * b + 26 * b2, k: 1 - 0.12 * b2 }) },
+      { x0: 0, x1: 250, f: (b: number, b2: number) => ({ dx: -30 * b - 40 * b2, dy: 20 * b + 190 * b2, rot: 26 * b + 58 * b2, k: 1 - 0.28 * b2 }) },
+    ].map((pc, i) => ({ x0: pc.x0, x1: pc.x1, t: pc.f(bAt(i), b2At(i)) }));
     return (
       <g transform={`translate(${x} ${y}) rotate(${rot})`}>
         {pieces.map((pc, i) => (
