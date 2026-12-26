@@ -25,6 +25,11 @@ export const RATIO = {
 // a 1080 short side, so U is 1 in each and objects keep their absolute size.
 export const unit = (W: number, H: number) => Math.min(W, H) / 1080;
 
+// every horizontal anchor: the design's offset from centre, kept as an absolute
+// distance. A composition built for the 1080 portrait frame then sits centred in a
+// 1920 landscape frame instead of hugging the portrait centre line.
+export const ax = (W: number, H: number, f: number) => W / 2 + (f - 0.5) * 1080 * unit(W, H);
+
 // the window, driven by its on-screen width. fw/fh are the share of the canvas it
 // may take: the width cap and the height cap, whichever binds first.
 export const windowGeom = (W: number, H: number, fw: number, fh: number) => {

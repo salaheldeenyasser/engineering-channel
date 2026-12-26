@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
-import { unit, windowGeom, cornerGeom, roundRect } from "./geom";
+import { unit, ax, windowGeom, cornerGeom, roundRect } from "./geom";
 import { rgba, Label, Num, Sheet, SheetDefs, useCanvas, drawn } from "./kit";
 import { Comet } from "./Side";
 
@@ -132,7 +132,7 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const cx = W * 0.30, cy = H * 0.34, r = H * 0.24;
+  const cx = ax(W, H, 0.30), cy = H * 0.34, r = H * 0.24;
   const runUp = interpolate(local, [0.1, 0.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const runR = interpolate(local, [0.3, 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const p = interpolate(local, [0.55, 1.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.25, 1) });
@@ -188,7 +188,7 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
   const tick = interpolate(local, [2.45, 2.75], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const pop = spring({ frame: (local - 2.55) * fps, fps, config: L_pop() });
 
-  const gx = W * 0.20, gy = H * 0.30, gr = H * 0.21;
+  const gx = ax(W, H, 0.20), gy = H * 0.30, gr = H * 0.21;
   const a0 = -220, a1 = 40;                 // sweep of the dial, degrees
   const ang = interpolate(rise, [0, 1], [a0, a0 + 96]);
 
@@ -247,7 +247,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const sx = W * 0.122, top = H * 0.14, bot = H * 0.615;
+  const sx = ax(W, H, 0.122), top = H * 0.14, bot = H * 0.615;
   const climb = interpolate(local, [0.12, 0.72], [0, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.35, 0.05, 0.25, 1),
   });
@@ -287,7 +287,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 
       {/* the aircraft riding the strip, in side elevation, nose right */}
       <g transform={`translate(${sx + 120} ${acY - 44})`}>
-        <Comet len={W * 0.306} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
+        <Comet len={330 * U} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
       </g>
 
       {/* the mark at 35,000 */}
@@ -302,7 +302,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 
       {/* the clock, thirty seconds */}
       {thin ? (
-        <g transform={`translate(${W * 0.667} ${H * 0.365})`}>
+        <g transform={`translate(${ax(W, H, 0.667)} ${H * 0.365})`}>
           <circle r={180 * U} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
           <circle r={162 * U} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
           {Array.from({ length: 12 }, (_, i) => {
@@ -332,7 +332,7 @@ export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const sx = W * 0.142, top = H * 0.115, bot = H * 0.60;
+  const sx = ax(W, H, 0.142), top = H * 0.115, bot = H * 0.60;
   const yFor = (ft: number) => interpolate(ft, [0, 10000], [bot, top]);
   const mark = interpolate(local, [0.25, 1.15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
   const bracket = interpolate(local, [0.9, 1.9], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
@@ -352,14 +352,14 @@ export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
 
       {/* the mark the cabin is held at, and the line that carries it across the frame */}
       <g opacity={mark}>
-        <line x1={sx - 44} y1={yTop} x2={W * 0.80} y2={yTop} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
-        <text x={W * 0.335} y={yTop - 30} fontFamily="NumAnton" fontSize={62} fill={rgba(theme.cream, 0.96)}>8,000<tspan fontFamily="CapBold" fontSize={26} letterSpacing="0.26em" fill={rgba(theme.hero, 0.92)} dx={16} dy={-4}>FEET</tspan></text>
+        <line x1={sx - 44} y1={yTop} x2={ax(W, H, 0.80)} y2={yTop} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
+        <text x={ax(W, H, 0.335)} y={yTop - 30} fontFamily="NumAnton" fontSize={62} fill={rgba(theme.cream, 0.96)}>8,000<tspan fontFamily="CapBold" fontSize={26} letterSpacing="0.26em" fill={rgba(theme.hero, 0.92)} dx={16} dy={-4}>FEET</tspan></text>
       </g>
 
       {/* sea level, the other end of the argument */}
       <g opacity={mark}>
         <line x1={sx - 44} y1={ySea} x2={W * 0.50} y2={ySea} stroke={rgba(theme.cream, 0.45)} strokeWidth={3} />
-        <text x={W * 0.395} y={ySea - 26} fontFamily="CapBold" fontSize={30} letterSpacing="0.24em" fill={rgba(theme.cream, 0.8)}>SEA LEVEL</text>
+        <text x={ax(W, H, 0.395)} y={ySea - 26} fontFamily="CapBold" fontSize={30} letterSpacing="0.24em" fill={rgba(theme.cream, 0.8)}>SEA LEVEL</text>
       </g>
 
       {/* the distance between them, drawn as the object the eye should land on */}

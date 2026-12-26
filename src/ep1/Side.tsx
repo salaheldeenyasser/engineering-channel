@@ -2,6 +2,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
 import { rgba, Label, useCanvas } from "./kit";
+import { ax } from "./geom";
 
 // P6 SECTION SIDE — a true side elevation, orthographic, no perspective.
 // The Comet is drawn once in aircraft units (length 1000, centreline y = 0) and placed
@@ -67,7 +68,7 @@ export const SideScale: React.FC<{ start: number }> = ({ start }) => {
   const hold = interpolate(local, [1.6, 4.3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const S = interpolate(k, [0, 1], [7, 0.80]) * (1 - 0.035 * hold);
   const winA = { x: 700, y: -30 };                        // the window's top-left corner, aircraft units
-  const ax = interpolate(k, [0, 1], [W * 0.30, W * 0.525]);
+  const ax = interpolate(k, [0, 1], [ax(W, H, 0.30), ax(W, H, 0.525)]);
   const ay = interpolate(k, [0, 1], [H * 0.30, H * 0.360]);
 
   return (

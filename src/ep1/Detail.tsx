@@ -2,7 +2,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
 import { rgba, Label, Num, useCanvas } from "./kit";
-import { unit, windowGeom, cornerGeom, roundRect } from "./geom";
+import { unit, ax, windowGeom, cornerGeom, roundRect } from "./geom";
 
 // P4 CLOSE DETAIL — one element fills the frame in the dark. Macro, no vanishing point.
 
@@ -29,7 +29,7 @@ export const DetailWindow: React.FC<{ start: number }> = ({ start }) => {
   const ww = g.ww, wh = g.wh, r = g.r;
   const wx = W / 2, wy = H * 0.44;
   const cornerX = wx - ww / 2, cornerY = wy - wh / 2;      // the window's top-left corner
-  const tx = interpolate(local, [0, 3.42], [W * 0.30, W * 0.335], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const tx = interpolate(local, [0, 3.42], [ax(W, H, 0.30), ax(W, H, 0.335)], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const ty = interpolate(local, [0, 3.42], [H * 0.24, H * 0.145], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
@@ -161,6 +161,16 @@ export const DetailRivet: React.FC<{ start: number }> = ({ start }) => {
   // leaves it for the arc: 4 mm hole at the same scale as the 76 mm radius
   const holeX = cx - 46 * U, holeY = cy - 46 * U;
 
+  // The three labels belong beside the hole, not across the frame. When the skin to
+  // the left of the hole can hold them they sit there with a short leader; when it
+  // cannot (portrait) they stack above the window as before. Never off the margin.
+  const labelW = 430 * U, labelGap = 56 * U, margin = 28 * U;
+  const besideX = holeX - labelGap - labelW;
+  const beside = besideX >= margin;
+  const labelLeft = beside ? besideX : Math.max(16, cx - 660 * U);
+  const labelTop = beside ? [holeY - 110 * U, holeY - 40 * U, holeY + 30 * U] : [cy - 216 * U, cy - 154 * U, cy - 92 * U];
+  const labelAlign = "right" as const;   // labels always end at the leader, never over the window
+
   return (
     <>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
@@ -212,12 +222,16 @@ export const DetailRivet: React.FC<{ start: number }> = ({ start }) => {
           <path d={`M${holeX} ${holeY} L${holeX + (amx - holeX) * crack} ${holeY + (amy - holeY) * crack}`}
             stroke={rgba("#F4EFE6", 0.95)} strokeWidth={4 * U} strokeLinecap="round" fill="none" />
         </g>
+        {beside ? (
+          <line x1={labelLeft + labelW + 6 * U} y1={holeY} x2={holeX - holeR - 10 * U} y2={holeY}
+            stroke={rgba("#F4EFE6", 0.55)} strokeWidth={2 * U} opacity={inS} />
+        ) : null}
       </svg>
 
       {/* labels at one scale, clear of the window */}
-      <div style={{ position: "absolute", left: Math.max(16, cx - 660 * U), top: Math.max(16, cy - 154 * U), width: 430 * U, textAlign: "right", fontFamily: "CapBold", fontSize: 54 * U, letterSpacing: "0.02em", color: rgba(theme.hero, 0.98), opacity: 0.95 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>R 76 mm</div>
-      <div style={{ position: "absolute", left: Math.max(16, cx - 660 * U), top: Math.max(16, cy - 92 * U), width: 430 * U, textAlign: "right", fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.10em", color: rgba("#F4EFE6", 0.98), opacity: 0.96 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>CORNER RADIUS</div>
-      <div style={{ position: "absolute", left: Math.max(16, cx - 660 * U), top: Math.max(16, cy - 216 * U), fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.12em", color: rgba("#F4EFE6", 0.98), opacity: 0.98 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>RIVET HOLE 4 mm</div>
+      <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[1]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: 54 * U, letterSpacing: "0.02em", color: rgba(theme.hero, 0.98), opacity: 0.95 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>R 76 mm</div>
+      <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[2]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.10em", color: rgba("#F4EFE6", 0.98), opacity: 0.96 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>CORNER RADIUS</div>
+      <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[0]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.12em", color: rgba("#F4EFE6", 0.98), opacity: 0.98 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>RIVET HOLE 4 mm</div>
     </>
   );
 };
@@ -244,7 +258,11 @@ export const DetailSquare: React.FC<{ start: number }> = ({ start }) => {
   const g = 5 + 13 * swell;
 
   const jw = lay.jw, jh = lay.jh, jx = lay.jx, jy = lay.jy;
+  // The equals lives in the gap between the square and the jug. Its length comes
+  // from that gap, so portrait cannot collapse it onto the jug's edge.
+  const gapPx = (jx - jw / 2) - (cx + S / 2 + g);
   const eqX = ((cx + S / 2 + g) + (jx - jw / 2)) / 2;   // halfway between the square and the jug
+  const eqW = Math.min(176, Math.max(56, gapPx - 40));   // a clear 20 px either side of the equals
 
   return (
     <>
@@ -342,8 +360,8 @@ export const DetailSquare: React.FC<{ start: number }> = ({ start }) => {
 
         {/* ---- the equals that carries the statement ---- */}
         <g opacity={eq}>
-          <line x1={eqX - 88} y1={jy - 52} x2={eqX + 88} y2={jy - 52} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
-          <line x1={eqX - 88} y1={jy + 52} x2={eqX + 88} y2={jy + 52} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
+          <line x1={eqX - eqW / 2} y1={jy - 52} x2={eqX + eqW / 2} y2={jy - 52} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
+          <line x1={eqX - eqW / 2} y1={jy + 52} x2={eqX + eqW / 2} y2={jy + 52} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
         </g>
       </svg>
 

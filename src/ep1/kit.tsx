@@ -4,7 +4,7 @@ import {
   useCurrentFrame, useVideoConfig, Easing,
 } from "remotion";
 import { useLook } from "../theme";
-import { unit } from "./geom";
+import { unit, ax } from "./geom";
 import type { Beat } from "./beats";
 
 // The canvas is the composition's own frame, not a constant. Every scene lays itself
@@ -409,7 +409,7 @@ export const Counter: React.FC<{ value: number; label?: string; pop?: number; sh
     <div style={{
       position: "absolute",
       ...(beside
-        ? { left: W * 0.20 + H * 0.21 + 56, top: H * 0.30 - 44, textAlign: "left" as const }
+        ? { left: ax(W, H, 0.20) + H * 0.21 + 56, top: H * 0.30 - 44, textAlign: "left" as const }
         : { right: L.type.counterRight, top: L.type.counterTop, textAlign: "right" as const }),
       opacity: on,
       transform: `scale(${1 + 0.16 * (1 - p)})`, transformOrigin: beside ? "0% 60%" : "100% 60%",
