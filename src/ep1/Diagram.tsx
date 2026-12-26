@@ -294,7 +294,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
         </g>
       ))}
 
-      <text x={sx - 40} y={top - 26} textAnchor="end" fontFamily="CapBold" fontSize={capP(W, H, 30)} letterSpacing="0.22em"
+      <text x={sx - 40} y={top - (W > H ? 26 : capP(W, H, 34) * 1.25)} textAnchor="end" fontFamily="CapBold" fontSize={capP(W, H, 30)} letterSpacing="0.22em"
         fill={rgba(theme.hero, 0.95)}>FEET</text>
 
       {/* air particles: dense low, thin high */}
