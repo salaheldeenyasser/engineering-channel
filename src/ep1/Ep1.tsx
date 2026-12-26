@@ -25,9 +25,19 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
   const rule = interpolate(local, [0.5, 1.4], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const place = interpolate(local, [0.15, 1.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const route = interpolate(local, [0.6, 2.0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
-  const horizon = H * 0.58;
-  const rx0 = W * 0.14, ry0 = horizon - 30, rx1 = W * 0.84, ry1 = H * 0.30;
+  /* the ground line sits low, so the climb rises through the frame instead of
+     hugging it and leaving the bottom dead. Portrait keeps its own horizon and
+     its own scale: its caption band starts at 0.64H, so 0.60H is as low as the
+     ground can go before the band crowds it. */
+  const wide = W > H;
+  const horizon = H * (wide ? 0.68 : 0.60);
+  const rx0 = W * (wide ? 0.14 : 0.10), ry0 = horizon - (wide ? 30 : 36);
+  const rx1 = W * (wide ? 0.84 : 0.90), ry1 = H * (wide ? 0.26 : 0.24);
   const rl = Math.hypot(rx1 - rx0, ry1 - ry0);
+  const rc = (rx1 - rx0) / rl, rs = (ry1 - ry0) / rl;   // unit vector along the trend
+  const lw = wide ? 4 : 6;                              // route weight
+  const dot = wide ? 9 : 14;                            // origin dot radius
+  const nameSize = wide ? 46 : 66;                      // ROME, large enough to read in portrait
   return (
     <>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
@@ -78,19 +88,19 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
               stroke={rgba(theme.cream, 0.13)} strokeWidth={2} />
           ))}
         </g>
-        {/* the route: a faint line leaving the ground at Rome */}
+        {/* the route: the faint full line, and the gold stretch flown so far laid on
+            the same trend, so the gold is a segment of the line and not a bar beside it */}
         <g opacity={place}>
-          <line x1={rx0} y1={ry0} x2={rx0 + (rx1 - rx0) * route} y2={ry0 + (ry1 - ry0) * route}
-            stroke={rgba(theme.hero, 0.5)} strokeWidth={3.5} strokeDasharray="10 12" strokeLinecap="round" />
-          <circle cx={rx0} cy={ry0} r={9} fill="none" stroke={rgba(theme.hero, 0.7)} strokeWidth={3} />
-          <circle cx={rx0} cy={ry0} r={3.5} fill={rgba(theme.cream, 0.8)} />
+          <line x1={rx0} y1={ry0} x2={rx1} y2={ry1}
+            stroke={rgba(theme.hero, 0.30)} strokeWidth={lw} strokeDasharray={wide ? "10 12" : "14 16"} strokeLinecap="round" />
+          <line x1={rx0} y1={ry0} x2={rx0 + rc * rl * route} y2={ry0 + rs * rl * route}
+            stroke={rgba(theme.hero, 0.92)} strokeWidth={lw + 1} strokeLinecap="round" />
+          <circle cx={rx0} cy={ry0} r={dot} fill="none" stroke={rgba(theme.hero, 0.7)} strokeWidth={wide ? 3 : 4} />
+          <circle cx={rx0} cy={ry0} r={dot * 0.39} fill={rgba(theme.cream, 0.8)} />
         </g>
       </svg>
-      <div style={{
-        position: "absolute", left: W / 2 - 190 * rule, top: H * 0.458, width: 380 * rule, height: 4,
-        background: rgba(theme.hero, 0.9),
-      }} />
-      <Label x={0} y={H * 0.484} size={44} opacity={0.95 * rule} align="center">ROME</Label>
+      {/* the name sits on the ground under the origin dot, where the line cannot cross it */}
+      <Label x={rx0 + 4} y={horizon + (wide ? 20 : 4)} size={wide ? 50 : 58} color={rgba(theme.cream, 1)} opacity={rule} align="left">ROME</Label>
     </>
   );
 };
