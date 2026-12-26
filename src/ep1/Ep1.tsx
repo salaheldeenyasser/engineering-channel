@@ -187,7 +187,7 @@ export const Ep1: React.FC = () => {
         return (
           <>
             <Section p={p15} arrows={0} gap={0.9} airTint={0.20} cx={W / 2} cy={H * heroCy} scale={1.52 * heroK * (pull15 / 0.92)} />
-            <div style={{ position: "absolute", left: W * 0.255, top: H * 0.145, opacity: Math.min(1, arrows15 * 1.3) }}>
+            <div style={{ position: "absolute", left: W > H ? W * 0.10 : 40, top: W > H ? H * 0.10 : H * 0.055, opacity: Math.min(1, arrows15 * 1.3) }}>
               <NumUnit num="8.25" unit="PSI" numSize={108} unitSize={38} glow={0.45} />
             </div>
           </>
