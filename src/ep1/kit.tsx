@@ -263,42 +263,29 @@ export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
   const d = beat.e - beat.s;
   if (sec < beat.s - 0.02 || sec > beat.e) return null;
 
-  // pages share the card's window in proportion to their word count
-  const total = beat.pages.reduce((n, p) => n + p.reduce((m, l) => m + l.length, 0), 0);
-  let acc = 0, pageIdx = 0, pageStart = beat.s, pageEnd = beat.e;
-  for (let i = 0; i < beat.pages.length; i++) {
-    const w = beat.pages[i].reduce((m, l) => m + l.length, 0);
-    const st = beat.s + d * (acc / total);
-    const en = beat.s + d * ((acc + w) / total);
-    if (sec >= st) { pageIdx = i; pageStart = st; pageEnd = en; }
-    acc += w;
-  }
-  const page = beat.pages[pageIdx];
-  const local = sec - pageStart;
-  const span = pageEnd - pageStart;
-  const isLast = pageIdx === beat.pages.length - 1;
-  const fadeOut = isLast ? interpolate(local, [span - 0.10, span], [1, 0], { extrapolateRight: "clamp" }) : 1;
-
-  /* ---- the line-break rule: a gold phrase is one unbreakable run, and the block
-     is held to maxLines by shrinking the type rather than adding a line ---- */
+  /* ---- pagination, not shrinking: a page that cannot hold maxLines at full size
+     is split into two pages at a phrase boundary, and the narration time is
+     divided between them by word count. Type size never drops to make a page fit. ---- */
   type Tok = { w: string; k: string };
-  const flat: Tok[] = [];
-  page.forEach((line) => line.forEach(([w, k]) => flat.push({ w, k })));
-  const groups: Tok[][] = [];
-  let run: Tok[] = [];
-  flat.forEach((t) => {
-    if (t.k === "h") { run.push(t); return; }
-    if (run.length) { groups.push(run); run = []; }
-    groups.push([t]);
-  });
-  if (run.length) groups.push(run);
-
+  const groupsOf = (pg: any[]): Tok[][] => {
+    const flat: Tok[] = [];
+    pg.forEach((line: any[]) => line.forEach(([w, k]: any[]) => flat.push({ w, k })));
+    const out: Tok[][] = [];
+    let run: Tok[] = [];
+    flat.forEach((t) => {
+      if (t.k === "h") { run.push(t); return; }
+      if (run.length) { out.push(run); run = []; }
+      out.push([t]);
+    });
+    if (run.length) out.push(run);
+    return out;
+  };
   const avail = W - 2 * L.type.captionPad;
   const tokW = (t: Tok, scale: number) => {
     const size = (t.k === "h" ? L.type.heroSize : L.type.captionSize) * scale;
     return size * (0.545 * t.w.length + 0.2);
   };
-  const pack = (scale: number) => {
+  const packG = (groups: Tok[][], scale: number) => {
     const lines: Tok[][] = [];
     let cur: Tok[] = [], w = 0;
     groups.forEach((g) => {
@@ -310,18 +297,46 @@ export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
     if (cur.length) lines.push(cur);
     return lines;
   };
-  // portrait keeps the authored breaks exactly as they were; only a look that
-  // states maxLines opts into the re-flow rule
-  const authored = L.type.maxLines === undefined;
-  let scale = 1;
-  let lines: Tok[][] = authored ? page.map((line) => line.map(([w, k]) => ({ w, k }))) : pack(scale);
-  if (!authored) {
-    const maxLines = L.type.maxLines as number;
-    while (lines.length > maxLines && scale > 0.68) {
-      scale = Math.round((scale - 0.03) * 100) / 100;
-      lines = pack(scale);
+
+  const maxLines = L.type.maxLines as number | undefined;
+  type Pg = { gs: Tok[][]; lines: Tok[][] };
+  const pages: Pg[] = [];
+  const asLines = (pg: any[]): Tok[][] => pg.map((line: any[]) => line.map(([w, k]: any[]) => ({ w, k })));
+  beat.pages.forEach((pg) => {
+    const gs = groupsOf(pg as any);
+    const authored = asLines(pg as any);
+    if (maxLines === undefined || authored.length <= maxLines) { pages.push({ gs, lines: authored }); return; }
+    let best = 1, bestScore = Infinity;
+    for (let i = 1; i < gs.length; i++) {
+      const a = packG(gs.slice(0, i), 1).length, b = packG(gs.slice(i), 1).length;
+      if (a <= maxLines && b <= maxLines) {
+        const last = gs[i - 1][gs[i - 1].length - 1].w;
+        const score = Math.abs(a - b) + (/[,;:]$/.test(last) ? 0 : 0.6);
+        if (score < bestScore) { bestScore = score; best = i; }
+      }
     }
+    pages.push({ gs: gs.slice(0, best), lines: packG(gs.slice(0, best), 1) });
+    if (best < gs.length) pages.push({ gs: gs.slice(best), lines: packG(gs.slice(best), 1) });
+  });
+
+  const weights = pages.map((pg) => pg.gs.reduce((n, g) => n + g.length, 0));
+  const total = weights.reduce((n, w) => n + w, 0) || 1;
+  let acc = 0, pageIdx = 0, pageStart = beat.s, pageEnd = beat.e;
+  for (let i = 0; i < pages.length; i++) {
+    const st = beat.s + d * (acc / total);
+    const en = beat.s + d * ((acc + weights[i]) / total);
+    if (sec >= st) { pageIdx = i; pageStart = st; pageEnd = en; }
+    acc += weights[i];
   }
+  const page = pages[pageIdx];
+  const local = sec - pageStart;
+  const span = pageEnd - pageStart;
+  const isLast = pageIdx === pages.length - 1;
+  const fadeOut = isLast ? interpolate(local, [span - 0.10, span], [1, 0], { extrapolateRight: "clamp" }) : 1;
+
+  // type size is a legibility floor, so it never shrinks to make a page fit
+  const scale = 1;
+  const lines: Tok[][] = page.lines;
 
   let wi = 0;
   return (

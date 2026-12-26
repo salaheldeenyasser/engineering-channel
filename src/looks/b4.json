@@ -104,7 +104,8 @@
     "counterSize": 152,
     "counterLabelSize": 34,
     "counterRight": 64,
-    "counterTop": 96
+    "counterTop": 96,
+    "maxLines": 3
   },
   "camera": {
     "pushFrom": 1.0,
