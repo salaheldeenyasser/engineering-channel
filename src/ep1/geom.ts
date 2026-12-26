@@ -61,6 +61,12 @@ export const roundRect = (x: number, y: number, w: number, h: number, r: number)
 // and the counter sits beside it.
 export const gaugeGeom = (W: number, H: number) => {
   const U = unit(W, H);
+  /* portrait stacks the instrument: dial above, counter below, both on the frame's
+     centre line, so the beat fills the height instead of sitting in a left-hand strip */
+  if (W <= H) {
+    const r = W * 0.34, counterW = 300 * U, cy = H * 0.30;
+    return { cx: W / 2, cy, r, counterLeft: W / 2 - counterW * 0.62, counterTop: cy + r + 70 * U };
+  }
   // the gauge shrinks until the counter fits beside it inside the margins, so the
   // two always read as one instrument: this gauge has counted one cycle.
   const counterW = 300 * U, gap = 70 * U, margin = 56 * U;
