@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
 import { BEATS, beatAt } from "./beats";
-import { Band, Captions, Counter, DiagramGround, Fonts, Grade, Ground, Label, Num, SheetDefs, Sky, VALUES, ValueLayer, W, H, rgba } from "./kit";
+import { Band, Captions, Counter, DiagramGround, Fonts, Grade, Ground, Label, Num, NumUnit, SheetDefs, Sky, VALUES, ValueLayer, useCanvas, rgba } from "./kit";
 import { Section } from "./Section";
 import { DetailWindow, DetailRivet, DetailSquare } from "./Detail";
 import { SideScale, SideTwo } from "./Side";
@@ -16,6 +16,7 @@ const useSec = () => {
 
 /* ---------- P5 title card ---------- */
 const Title1954: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const sec = useSec();
   const { fps } = useVideoConfig();
@@ -24,8 +25,8 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
   const rule = interpolate(local, [0.5, 1.4], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const place = interpolate(local, [0.15, 1.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const route = interpolate(local, [0.6, 2.0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
-  const horizon = 1118;
-  const rx0 = 172, ry0 = horizon - 32, rx1 = 438, ry1 = 690;
+  const horizon = H * 0.58;
+  const rx0 = W * 0.14, ry0 = horizon - 30, rx1 = W * 0.84, ry1 = H * 0.30;
   const rl = Math.hypot(rx1 - rx0, ry1 - ry0);
   return (
     <>
@@ -36,6 +37,16 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
             <stop offset="40%" stopColor="rgba(30,40,48,0.42)" />
             <stop offset="100%" stopColor="rgba(6,9,12,0.85)" />
           </linearGradient>
+          <radialGradient id="t1954cloud">
+            <stop offset="0%" stopColor="rgba(143,162,176,0.10)" />
+            <stop offset="70%" stopColor="rgba(143,162,176,0.05)" />
+            <stop offset="100%" stopColor="rgba(143,162,176,0)" />
+          </radialGradient>
+          <radialGradient id="t1954halo">
+            <stop offset="0%" stopColor="rgba(226,236,244,0.22)" />
+            <stop offset="45%" stopColor="rgba(226,236,244,0.07)" />
+            <stop offset="100%" stopColor="rgba(226,236,244,0)" />
+          </radialGradient>
           <linearGradient id="t1954glow" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="rgba(180,196,208,0)" />
             <stop offset="100%" stopColor="rgba(180,196,208,0.13)" />
@@ -48,10 +59,19 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
           <line x1={0} y1={horizon} x2={W} y2={horizon} stroke={rgba(theme.cream, 0.26)} strokeWidth={2} />
           <line x1={0} y1={horizon + 2} x2={W} y2={horizon + 2} stroke={rgba("#000000", 0.35)} strokeWidth={6} />
           {/* faint parallel ground lines, so it reads as a plane and not a band */}
-          {[70, 158, 262, 388, 540].map((d, i) => (
-            <line key={i} x1={0} y1={horizon + d} x2={W} y2={horizon + d}
+          {[0.036, 0.082, 0.136, 0.202, 0.281].map((d, i) => (
+            <line key={i} x1={0} y1={horizon + d * H} x2={W} y2={horizon + d * H}
               stroke={rgba(theme.cream, 0.055 - i * 0.008)} strokeWidth={2} />
           ))}
+          {/* the moon sits in the sky, so eighteen title beats are not eighteen empty skies */}
+          <g opacity={place}>
+            <circle cx={W * 0.80} cy={H * 0.19} r={H * 0.075} fill="url(#t1954halo)" />
+            <circle cx={W * 0.80} cy={H * 0.19} r={H * 0.032} fill={rgba("#E8EFF4", 0.92)} />
+            <circle cx={W * 0.80 + H * 0.008} cy={H * 0.19 - H * 0.006} r={H * 0.024} fill={rgba("#C6D2DA", 0.35)} />
+          </g>
+          {/* a low cloud band, so the sky has depth above the horizon */}
+          <ellipse cx={W * 0.34} cy={H * 0.26} rx={W * 0.34} ry={H * 0.05} fill="url(#t1954cloud)" />
+          <ellipse cx={W * 0.66} cy={H * 0.33} rx={W * 0.26} ry={H * 0.04} fill="url(#t1954cloud)" opacity={0.7} />
           {/* reeds on the far edge, sparse, to give the ground scale */}
           {[54, 96, 141, 402, 448, 497, 690, 736, 905, 951, 1002].map((x, i) => (
             <line key={x} x1={x} y1={horizon + 1} x2={x + (i % 3 - 1) * 3} y2={horizon - 22 - (i % 4) * 9}
@@ -67,21 +87,22 @@ const Title1954: React.FC<{ start: number }> = ({ start }) => {
         </g>
       </svg>
       <div style={{
-        position: "absolute", left: 540 - 190 * rule, top: 880, width: 380 * rule, height: 4,
+        position: "absolute", left: W / 2 - 190 * rule, top: H * 0.458, width: 380 * rule, height: 4,
         background: rgba(theme.hero, 0.9),
       }} />
-      <Label x={0} y={930} size={44} opacity={0.95 * rule} align="center">ROME</Label>
+      <Label x={0} y={H * 0.484} size={44} opacity={0.95 * rule} align="center">ROME</Label>
     </>
   );
 };
 
 /* ---------- P2: the held breath ---------- */
 const HoldWide: React.FC<{ start: number }> = () => {
+  const { W, H } = useCanvas();
   const sec = useSec();
   return (
     <>
       <div style={{
-        position: "absolute", left: 0, right: 0, top: 900, height: 300,
+        position: "absolute", left: 0, right: 0, top: H * 0.47, height: H * 0.16,
         background: "radial-gradient(ellipse at 50% 50%, rgba(12,18,24,0.55) 0%, rgba(12,18,24,0) 70%)",
       }} />
     </>
@@ -89,6 +110,7 @@ const HoldWide: React.FC<{ start: number }> = () => {
 };
 
 export const Ep1: React.FC = () => {
+  const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const sec = useSec();
   const frame = useCurrentFrame();
@@ -111,8 +133,14 @@ export const Ep1: React.FC = () => {
   const arrows15 = interpolate(local, [0.15, 1.9], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.3, 0.1, 0.2, 1) });
   const pull15 = interpolate(local, [0, 3.1], [1.06, 0.94], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
 
+  // landscape rule: the hero owns 0 to ~600 and the caption owns 660 down. The hero
+  // centre and its scale come from the look file so no pattern can drift into the band.
+  const heroCy = (L as any).layout?.heroCy ?? 0.40;
+  const heroK = (L as any).layout?.heroK ?? 1.0;
+
   const v = VALUES[beat.pattern] ?? VALUES.P1;
   const wide = beat.pattern === "P2" || beat.pattern === "P6";
+  const capOff = L.captions === false;   // landscape carries no burned-in captions; the lower third is free
 
   const scene = (() => {
     switch (beat.scene) {
@@ -143,14 +171,14 @@ export const Ep1: React.FC = () => {
       case "inflate":
         return (
           <>
-            <Section p={p12} valve={valve12} gap={gap12} airTint={0.22 * valve12} cx={540} cy={770} scale={1.52} />
+            <Section p={p12} valve={valve12} gap={gap12} airTint={0.22 * valve12} cx={W / 2} cy={H * heroCy} scale={1.52 * heroK} />
           </>
         );
       case "mountain":
         return (
           <>
             <DiagMountain start={beat.s} />
-            <Section p={0.35} cx={450} cy={788} scale={0.66} gap={0.9} />
+            <Section p={0.35} cx={W * 0.58} cy={H * 0.185} scale={0.36 * heroK} gap={0.9} />
           </>
         );
       case "square":
@@ -158,10 +186,9 @@ export const Ep1: React.FC = () => {
       case "spread":
         return (
           <>
-            <Section p={p15} arrows={0} gap={0.9} airTint={0.20} cx={540} cy={720} scale={pull15 * 1.5} />
-            <div style={{ position: "absolute", left: 60, top: 120, opacity: Math.min(1, arrows15 * 1.3) }}>
-              <Num size={96} glow={0.45}>8.25</Num>
-              <Label x={6} y={108} size={34} opacity={0.9}>PSI</Label>
+            <Section p={p15} arrows={0} gap={0.9} airTint={0.20} cx={W / 2} cy={H * heroCy} scale={1.52 * heroK * (pull15 / 0.92)} />
+            <div style={{ position: "absolute", left: W * 0.255, top: H * 0.145, opacity: Math.min(1, arrows15 * 1.3) }}>
+              <NumUnit num="8.25" unit="PSI" numSize={108} unitSize={38} glow={0.45} />
             </div>
           </>
         );
@@ -184,11 +211,16 @@ export const Ep1: React.FC = () => {
       }} />
 
       <AbsoluteFill style={{ transform: `translateX(${drift}px)` }}>
-        {wide ? <Sky moon={beat.pattern === "P2"} /> : null}
+        {wide ? <Sky moon={(beat.pattern === "P2" && beat.scene !== "mountain") || sec < 14} dry={beat.scene === "mountain"} /> : null}
         {wide ? <Ground /> : null}
       </AbsoluteFill>
 
-      <AbsoluteFill style={{ transform: `translateX(${-drift}px)` }}>
+      <AbsoluteFill style={{
+        transform: capOff
+          ? `translateX(${-drift}px) translateY(${H * 0.07}px) scale(1.1)`
+          : `translateX(${-drift}px)`,
+        transformOrigin: "50% 50%",
+      }}>
         {beat.pattern === "P3" ? <DiagramGround /> : null}
         {scene}
       </AbsoluteFill>
@@ -201,7 +233,7 @@ export const Ep1: React.FC = () => {
         <Counter value={beat.counter} label={beat.counter === 1 ? "CYCLE" : "CYCLES"} pop={beat.s + 2.62} show={beat.s + 2.45} />
       ) : null}
 
-      {beat && sec >= beat.s - 0.02 && sec <= beat.e ? <Captions beat={beat} /> : null}
+      {L.captions !== false && beat && sec >= beat.s - 0.02 && sec <= beat.e ? <Captions beat={beat} /> : null}
     </AbsoluteFill>
   );
 };

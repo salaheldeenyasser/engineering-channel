@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
-import { rgba, Label, W, H } from "./kit";
+import { rgba, Label, useCanvas } from "./kit";
 
 // P6 SECTION SIDE — a true side elevation, orthographic, no perspective.
 // The Comet is drawn once in aircraft units (length 1000, centreline y = 0) and placed
@@ -52,6 +52,7 @@ export const Comet: React.FC<{
 
 /* ---------- beat 2: the corner holds while the aircraft grows around it ---------- */
 export const SideScale: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -63,58 +64,62 @@ export const SideScale: React.FC<{ start: number }> = ({ start }) => {
   });
   const S = interpolate(k, [0, 1], [14, 0.95]);
   const winA = { x: 700, y: -30 };          // the window's top-left corner, aircraft units
-  const cx0 = 330, cy0 = 640;               // where that corner sits at the start
-  const cx1 = 730, cy1 = 817;               // and at the end, with the aircraft centred
+  const cx0 = W * 0.306, cy0 = H * 0.333;               // where that corner sits at the start
+  const cx1 = W * 0.676, cy1 = H * 0.425;               // and at the end, with the aircraft centred
   const ax = interpolate(k, [0, 1], [cx0, cx1]);
   const ay = interpolate(k, [0, 1], [cy0, cy1]);
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <g transform={`translate(${ax} ${ay}) scale(${S}) translate(${-winA.x} ${-winA.y})`}>
-        <Comet len={1000} fill={rgba("#2B333B", 0.98)} rim={rgba("#8A99A3", 0.55)} windowGlow={0.2} />
+        <Comet len={1000} fill={rgba("#3E4952", 0.98)} rim={rgba("#C9D6DE", 0.92)} windowGlow={0.42} />
       </g>
       {/* the window outline itself, held at the corner so the eye keeps its size */}
       <g opacity={interpolate(k, [0.75, 1], [0, 1], { extrapolateLeft: "clamp" })}>
         <rect x={ax - 6} y={ay - 6} width={17 * S + 12} height={23 * S + 12} rx={8 * S}
           fill="none" stroke={rgba(theme.hero, 0.95)} strokeWidth={3} />
       </g>
-      <Label x={64} y={1690} size={26} opacity={0.5}>FUSELAGE  28 m</Label>
+      <Label x={W * 0.059} y={H * 0.88} size={26} opacity={0.5}>FUSELAGE  28 m</Label>
     </svg>
   );
 };
 
 /* ---------- beat 5: two Comets out of Rome, each breaking ---------- */
 const Piece: React.FC<{
-  id: string; x0: number; x1: number; len: number; t: { dx: number; dy: number; rot: number };
+  id: string; x0: number; x1: number; len: number; t: { dx: number; dy: number; rot: number; k?: number };
   fill: string; rim: string; glow: number; flash: number;
 }> = ({ id, x0, x1, len, t, fill, rim, glow, flash }) => (
-  <g transform={`translate(${t.dx} ${t.dy}) rotate(${t.rot} ${(x0 + x1) / 2 * (len / 1000)} 0)`}>
+  <g transform={`translate(${t.dx} ${t.dy}) rotate(${t.rot} ${(x0 + x1) / 2 * (len / 1000)} 0) scale(${t.k ?? 1})`}>
     <clipPath id={id}>
       <rect x={x0 * (len / 1000) - 2} y={-260 * (len / 1000)} width={(x1 - x0) * (len / 1000) + 4} height={420 * (len / 1000)} />
     </clipPath>
     <g clipPath={`url(#${id})`}>
       <Comet len={len} fill={fill} rim={rim} windowGlow={glow} />
     </g>
-    <rect x={x0 * (len / 1000)} y={-70 * (len / 1000)} width={(x1 - x0) * (len / 1000)} height={140 * (len / 1000)}
-      fill={rgba("#E3A93B", 0.55 * flash)} />
+    {/* the torn edge, not a block of colour: two thin lines where the metal parted */}
+    <line x1={x0 * (len / 1000)} y1={-70 * (len / 1000)} x2={x0 * (len / 1000)} y2={70 * (len / 1000)}
+      stroke={rgba("#E3A93B", 0.8 * flash)} strokeWidth={3} />
+    <line x1={x1 * (len / 1000)} y1={-70 * (len / 1000)} x2={x1 * (len / 1000)} y2={70 * (len / 1000)}
+      stroke={rgba("#E3A93B", 0.8 * flash)} strokeWidth={3} />
   </g>
 );
 
 export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const local = frame / fps - start;
 
-  const band = 1300;
-  const LEN = 470;
+  const band = H * 0.86;
+  const LEN = Math.min(W * 0.34, H * 0.62);
 
   // each aircraft climbs from the airport band, then breaks
-  const plane = (t0: number, x0: number, y0: number, brk: number, idp: string) => {
+  const plane = (t0: number, x0: number, y0: number, brk: number, idp: string, kx = 1, ky = 1) => {
     const t = Math.max(0, local - t0);
     const climb = interpolate(t, [0, 5], [0, 1], { easing: Easing.bezier(0.35, 0.05, 0.5, 1) });
-    const x = x0 + climb * 400;
-    const y = y0 - climb * 470;
+    const x = x0 + climb * W * 0.30 * kx;
+    const y = y0 - climb * H * 0.16 * ky;
     const rot = -26 + climb * 8;
     const b = interpolate(local, [brk, brk + 0.45], [0, 1], {
       extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.2, 0, 0.4, 1),
@@ -122,9 +127,9 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
     const b2 = interpolate(local, [brk + 0.2, brk + 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
     const flash = interpolate(local, [brk, brk + 0.18, brk + 0.5], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
     const pieces = [
-      { x0: 620, x1: 1000, t: { dx: 26 * b + 60 * b2, dy: -30 * b + 200 * b2, rot: -14 * b - 40 * b2 } },
-      { x0: 250, x1: 620, t: { dx: -10 * b, dy: 10 * b + 320 * b2, rot: 12 * b + 30 * b2 } },
-      { x0: 0, x1: 250, t: { dx: -60 * b, dy: 40 * b + 420 * b2, rot: 40 * b + 90 * b2 } },
+      { x0: 600, x1: 1000, t: { dx: 20 * b + 40 * b2, dy: -20 * b + 80 * b2, rot: -10 * b - 16 * b2, k: 1 + 0.42 * b2 } },
+      { x0: 250, x1: 600, t: { dx: -8 * b - 14 * b2, dy: 8 * b + 150 * b2, rot: 10 * b + 26 * b2, k: 1 - 0.12 * b2 } },
+      { x0: 0, x1: 250, t: { dx: -30 * b - 40 * b2, dy: 20 * b + 190 * b2, rot: 26 * b + 58 * b2, k: 1 - 0.28 * b2 } },
     ];
     return (
       <g transform={`translate(${x} ${y}) rotate(${rot})`}>
@@ -141,16 +146,23 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
             r={2 + (k % 3)} fill={rgba("#9AA7B0", 0.75 * (1 - b2 * 0.5))} />;
         }) : null}
         {flash > 0.02 ? (
-          <circle cx={0} cy={0} r={70 + 90 * flash} fill={rgba("#F4EFE6", 0.5 * flash)} />
+          <circle cx={0} cy={0} r={150 + 120 * flash} fill="url(#flashG)" opacity={0.75 * flash} />
         ) : null}
       </g>
     );
   };
 
-  const lights = Array.from({ length: 26 }, (_, i) => ({ x: 10 + i * 42, on: 0.5 + 0.5 * Math.sin(local * 3 + i) }));
+  const lights = Array.from({ length: 26 }, (_, i) => ({ x: 10 + i * (W / 26), on: 0.5 + 0.5 * Math.sin(local * 3 + i) }));
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <defs>
+        <radialGradient id="flashG">
+          <stop offset="0%" stopColor="rgba(244,239,230,0.85)" />
+          <stop offset="38%" stopColor="rgba(227,169,59,0.35)" />
+          <stop offset="100%" stopColor="rgba(227,169,59,0)" />
+        </radialGradient>
+      </defs>
       {/* the airport: a lit band on the ground */}
       <g>
         <rect x={-40} y={band} width={W + 80} height={4} fill={rgba(theme.cream, 0.16)} />
@@ -161,21 +173,21 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
           </g>
         ))}
         {/* terminal blocks and the apron glow */}
-        {[120, 300, 470, 660, 840].map((x, i) => (
-          <rect key={i} x={x} y={band - 26 - (i % 3) * 8} width={64} height={26 + (i % 3) * 8} rx={3}
+        {[0.11, 0.28, 0.44, 0.61, 0.78].map((fx, i) => (
+          <rect key={i} x={fx * W} y={band - 26 - (i % 3) * 8} width={64} height={26 + (i % 3) * 8} rx={3}
             fill={rgba("#141B22", 0.9)} stroke={rgba(theme.cream, 0.10)} strokeWidth={2} />
         ))}
-        <ellipse cx={540} cy={band + 40} rx={520} ry={70} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
+        <ellipse cx={W / 2} cy={band + 40} rx={W * 0.48} ry={H * 0.065} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
       </g>
 
       {/* a light behind the airport, so the two are silhouettes with a rim */}
-      <ellipse cx={540} cy={band - 340} rx={660} ry={430} fill={rgba("#C9DCEA", 0.10)} filter="url(#sheetShadow)" />
-      <ellipse cx={540} cy={band - 200} rx={420} ry={220} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
+      <ellipse cx={W / 2} cy={band - H * 0.34} rx={W * 0.78} ry={H * 0.52} fill={rgba("#C9DCEA", 0.065)} filter="url(#sheetShadow)" />
+      <ellipse cx={W / 2} cy={band - H * 0.18} rx={W * 0.36} ry={H * 0.19} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
 
-      {plane(0.0, 250, band - 300, 1.75, "a")}
-      {plane(0.55, 170, band - 210, 3.55, "b")}
+      {plane(0.0, W * 0.14, band - H * 0.36, 3.62, "a", 0.8, 0.9)}
+      {plane(0.55, W * 0.50, band - H * 0.24, 4.18, "b", 0.5, 0.6)}
 
-      <Label x={64} y={1690} size={26} opacity={0.5}>ROME  1954</Label>
+      <Label x={W * 0.059} y={H * 0.88} size={26} opacity={0.5}>ROME  1954</Label>
     </svg>
   );
 };

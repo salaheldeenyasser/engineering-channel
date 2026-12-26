@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
-import { rgba, Label, Num, Sheet, SheetDefs, W, H, drawn } from "./kit";
+import { rgba, Label, Num, Sheet, SheetDefs, useCanvas, drawn } from "./kit";
 import { Comet } from "./Side";
 
 // P3 DIAGRAM GROUND — flat linework laid on the night ground plane, read from slightly
@@ -15,10 +15,11 @@ const useLocal = (start: number) => {
 
 /* ---------- beat 1: the window flattens into a rectangle with its corners taken off ---------- */
 export const DiagOutline: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const x0 = 250, x1 = 830, y0 = 470, y1 = 1180, r = 165;
+  const x0 = W * 0.231, x1 = W * 0.769, y0 = H * 0.245, y1 = H * 0.615, r = W * 0.153;
   const arc = (Math.PI / 2) * r;           // length of each quarter arc
   const side = (len: number) => len;
 
@@ -66,14 +67,15 @@ export const DiagOutline: React.FC<{ start: number }> = ({ start }) => {
 
 /* ---------- beat 6: twelve months, two marks, three months between them ---------- */
 export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const local = useLocal(start);
   const { fps } = useVideoConfig();
 
-  const bx0 = -30, bx1 = 1180;               // the band fills the width
-  const x0 = 44;                             // the first column starts clear of the edge
-  const yTop = 700, yBot = 1010;
-  const step = 96;
+  const bx0 = -W * 0.028, bx1 = W * 1.093;               // the band fills the width
+  const x0 = W * 0.041;                             // the first column starts clear of the edge
+  const yTop = H * 0.40, yBot = H * 0.545;
+  const step = (W - W * 0.08) / 12;
   const m1 = x0 + step * 0.5;                // 10 January
   const m2 = x0 + step * 3.5;                // 8 April
   const land1 = spring({ frame: (local - 0.2) * fps, fps, config: L_pop() });
@@ -93,19 +95,19 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
           stroke={rgba(theme.cream, i % 3 === 0 ? 0.30 : 0.12)} strokeWidth={2} />
       ))}
       {months.map((m, i) => (
-        <text key={i} x={x0 + step * (i + 0.5)} y={yBot - 74} textAnchor="middle"
+        <text key={i} x={x0 + step * (i + 0.5)} y={yBot - 52} textAnchor="middle"
           fontFamily="CapXBold" fontSize={62} fill={rgba(theme.cream, 0.72)}>{m}</text>
       ))}
 
       {/* the three months between them, filling the band */}
-      <rect x={m1} y={yTop} width={Math.max(0, (m2 - m1) * span)} height={yBot - yTop} fill={rgba(theme.hero, 0.20)} />
+      <rect x={m1} y={yTop} width={Math.max(0, (m2 - m1) * span)} height={yBot - yTop} fill={rgba(theme.hero, 0.30)} />
       <line x1={m1} y1={yTop} x2={m1 + (m2 - m1) * span} y2={yTop} stroke={rgba(theme.hero, 0.85)} strokeWidth={5} />
       <line x1={m1} y1={yBot} x2={m1 + (m2 - m1) * span} y2={yBot} stroke={rgba(theme.hero, 0.85)} strokeWidth={5} />
 
       {/* the two marks, landing */}
       {[{ x: m1, label: "10 JAN", k: land1 }, { x: m2, label: "8 APR", k: land2 }].map((m, i) => (
         <g key={i} opacity={Math.min(1, m.k * 2)} transform={`translate(0 ${-26 * (1 - m.k)})`}>
-          <line x1={m.x} y1={yTop - 40} x2={m.x} y2={yBot + 40} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
+          <line x1={m.x} y1={yTop - 40} x2={m.x} y2={yBot - 84} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
           <rect x={Math.min(Math.max(m.x - 88, 14), W - 190)} y={yTop - 152} width={176} height={74} rx={6} fill={rgba("#0C1319", 0.95)}
             stroke={rgba(theme.cream, 0.55)} strokeWidth={3} />
           <text x={Math.min(Math.max(m.x, 102), W - 102)} y={yTop - 100} textAnchor="middle" fontFamily="CapXBold" fontSize={38}
@@ -120,10 +122,11 @@ const L_pop = () => ({ damping: 14, mass: 0.6, stiffness: 170 });
 
 /* ---------- beat 8: the corner alone, redrawn once, slowly ---------- */
 export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const cx = 300, cy = 1080, r = 280;
+  const cx = W * 0.30, cy = H * 0.34, r = H * 0.24;
   const runUp = interpolate(local, [0.1, 0.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const runR = interpolate(local, [0.3, 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const p = interpolate(local, [0.55, 1.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.25, 1) });
@@ -169,6 +172,7 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
 
 /* ---------- beat 9: a gauge and a cycle counter, flat on the ground plane ---------- */
 export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const local = useLocal(start);
   const { fps } = useVideoConfig();
@@ -177,7 +181,7 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
   const tick = interpolate(local, [2.45, 2.75], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const pop = spring({ frame: (local - 2.55) * fps, fps, config: L_pop() });
 
-  const gx = 540, gy = 780, gr = 320;
+  const gx = W * 0.20, gy = H * 0.30, gr = H * 0.21;
   const a0 = -220, a1 = 40;                 // sweep of the dial, degrees
   const ang = interpolate(rise, [0, 1], [a0, a0 + 96]);
 
@@ -208,15 +212,6 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
       <circle cx={gx} cy={gy} r={16} fill={rgba(theme.cream, 0.9)} />
       <circle cx={gx} cy={gy} r={7} fill={rgba(theme.base, 1)} />
 
-      {/* the crack that the counted cycle grows: the same hole and corner from the macro beat */}
-      <g opacity={interpolate(local, [1.4, 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
-        <path d="M96 208 L96 300 A92 92 0 0 0 188 392" fill="none" stroke={rgba(theme.hero, 0.85)} strokeWidth={7} strokeLinecap="round" />
-        <path d="M96 208 L330 208" fill="none" stroke={rgba(theme.cream, 0.45)} strokeWidth={4} />
-        <path d="M188 392 L330 392" fill="none" stroke={rgba(theme.cream, 0.45)} strokeWidth={4} />
-        <circle cx={330} cy={330} r={15} fill="#05070A" stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
-        <path d={`M318 322 l${-44 * tick} ${-34 * tick} l${-38 * tick} ${-16 * tick} l${-30 * tick} ${-26 * tick}`}
-          fill="none" stroke={rgba(theme.cream, 0.92)} strokeWidth={4} strokeLinecap="round" />
-      </g>
 
       {/* the mechanical counter window: 0001 */}
       <g transform={`translate(${gx} ${gy + 150})`}>
@@ -232,11 +227,6 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
           </g>
         ))}
       </g>
-      {tick > 0.01 ? (
-        <g opacity={tick}>
-          <circle cx={gx + 300} cy={gy - 190} r={26 * pop} fill="none" stroke={rgba(theme.hero, 0.9)} strokeWidth={4} />
-        </g>
-      ) : null}
     </svg>
     <Label x={gx - 250} y={gy - gr - 56} size={30} opacity={0.85}>WORKING PRESSURE</Label>
     </>
@@ -245,11 +235,12 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
 
 /* ---------- beats 10 and 11: the altitude strip ---------- */
 export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boolean }> = ({ start, thin = false, stageNum = true }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const sx = 132, top = 268, bot = 1180;
-  const climb = interpolate(local, [0.35, thin ? 2.4 : 2.0], [0, 1], {
+  const sx = W * 0.122, top = H * 0.14, bot = H * 0.615;
+  const climb = interpolate(local, [0.12, 0.72], [0, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.35, 0.05, 0.25, 1),
   });
   const yFor = (ft: number) => interpolate(ft, [0, 40000], [bot, top]);
@@ -273,10 +264,13 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
       {[0, 10000, 20000, 30000, 40000].map((ft) => (
         <g key={ft}>
           <line x1={sx - 26} y1={yFor(ft)} x2={sx + 26} y2={yFor(ft)} stroke={rgba(theme.cream, 0.5)} strokeWidth={2} />
-          <text x={sx - 40} y={yFor(ft) + 10} textAnchor="end" fontFamily="CapBold" fontSize={30}
-            fill={rgba(theme.cream, ft === 0 ? 0.6 : 0.7)}>{ft === 0 ? "0" : `${ft / 1000}k`}</text>
+          <text x={sx - 40} y={yFor(ft) + 11} textAnchor="end" fontFamily="CapBold" fontSize={34}
+            fill={rgba(theme.cream, ft === 0 ? 0.82 : 0.92)}>{ft === 0 ? "0" : `${ft / 1000}k`}</text>
         </g>
       ))}
+
+      <text x={sx - 40} y={top - 26} textAnchor="end" fontFamily="CapBold" fontSize={30} letterSpacing="0.22em"
+        fill={rgba(theme.hero, 0.95)}>FEET</text>
 
       {/* air particles: dense low, thin high */}
       {thin ? particles.map((p, i) => (
@@ -284,24 +278,23 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
       )) : null}
 
       {/* the aircraft riding the strip, in side elevation, nose right */}
-      <g transform={`translate(${sx + 40} ${acY - 44})`}>
-        <Comet len={330} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
+      <g transform={`translate(${sx + 120} ${acY - 44})`}>
+        <Comet len={W * 0.306} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
       </g>
 
       {/* the mark at 35,000 */}
-      <g opacity={interpolate(climb, [0.85, 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
+      <g opacity={interpolate(climb, [0.1, 0.35], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
         <line x1={sx - 44} y1={yFor(35000)} x2={sx + 900} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
         {stageNum ? (
           <>
-            <text x={sx + 366} y={yFor(35000) + 16} fontFamily="NumAnton" fontSize={54} fill={rgba(theme.cream, 0.95)}>35,000</text>
-            <text x={sx + 366} y={yFor(35000) + 56} fontFamily="CapBold" fontSize={22} letterSpacing="0.3em" fill={rgba(theme.hero, 0.85)}>FEET</text>
+            <text x={sx + 366} y={yFor(35000) - 20} fontFamily="NumAnton" fontSize={54} fill={rgba(theme.cream, 0.95)}>35,000<tspan fontFamily="CapBold" fontSize={22} letterSpacing="0.3em" fill={rgba(theme.hero, 0.9)} dx={14} dy={-2}>FEET</tspan></text>
           </>
         ) : null}
       </g>
 
       {/* the clock, thirty seconds */}
       {thin ? (
-        <g transform="translate(720 700)">
+        <g transform={`translate(${W * 0.667} ${H * 0.365})`}>
           <circle r={180} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
           <circle r={162} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
           {Array.from({ length: 12 }, (_, i) => {
@@ -320,21 +313,53 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 };
 
 /* ---------- beat 13: the section against a mountain profile (P2 wide) ---------- */
+/* ---------- beat 13: the cabin held at mountain height, said on the altitude strip ----------
+   Same instrument grammar as the jet's strip: one vertical scale, plain ticks, one
+   gold dashed mark carrying the figure. The figure is the script's: the cabin is held
+   at the pressure you feel at eight thousand feet. The argument is the distance
+   between sea level and that mark, so the bracket between them is the gold object. */
 export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
   const { theme } = useLook();
   const local = useLocal(start);
-  const rise = interpolate(local, [0.1, 1.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
-  const base = 1180;
-  const peak = 980;
+
+  const sx = W * 0.142, top = H * 0.115, bot = H * 0.60;
+  const yFor = (ft: number) => interpolate(ft, [0, 10000], [bot, top]);
+  const mark = interpolate(local, [0.25, 1.15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
+  const bracket = interpolate(local, [0.9, 1.9], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+  const yTop = yFor(8000), ySea = yFor(0);
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
-      {/* the mountain profile, drawn as a silhouette against the night */}
-      <g opacity={rise} transform={`translate(0 ${40 * (1 - rise)})`}>
-        <path d={`M-40 ${base} L60 ${base - 40} L150 ${peak + 190} L250 ${peak + 60} L330 ${peak + 130} L420 ${peak} L520 ${peak + 90} L610 ${peak + 40} L700 ${peak + 150} L800 ${peak + 70} L900 ${base - 30} L1120 ${base} Z`}
-          fill={rgba("#0C1319", 0.98)} stroke={rgba(theme.moon3 ?? theme.cream, 0.28)} strokeWidth={3} />
+      {/* the scale */}
+      <rect x={sx - 3} y={top} width={6} height={bot - top} fill={rgba(theme.cream, 0.35)} />
+      {[0, 2000, 4000, 6000, 8000, 10000].map((ft) => (
+        <g key={ft}>
+          <line x1={sx - 26} y1={yFor(ft)} x2={sx + 26} y2={yFor(ft)} stroke={rgba(theme.cream, 0.5)} strokeWidth={2} />
+          <text x={sx - 40} y={yFor(ft) + 10} textAnchor="end" fontFamily="CapBold" fontSize={30}
+            fill={rgba(theme.cream, ft === 0 ? 0.62 : 0.72)}>{ft === 0 ? "0" : `${ft / 1000}k`}</text>
+        </g>
+      ))}
+
+      {/* the mark the cabin is held at, and the line that carries it across the frame */}
+      <g opacity={mark}>
+        <line x1={sx - 44} y1={yTop} x2={W * 0.80} y2={yTop} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
+        <text x={W * 0.335} y={yTop - 30} fontFamily="NumAnton" fontSize={62} fill={rgba(theme.cream, 0.96)}>8,000<tspan fontFamily="CapBold" fontSize={26} letterSpacing="0.26em" fill={rgba(theme.hero, 0.92)} dx={16} dy={-4}>FEET</tspan></text>
       </g>
-      <line x1={0} y1={peak} x2={W} y2={peak} stroke={rgba(theme.hero, 0.5)} strokeWidth={2} strokeDasharray="10 12" opacity={rise} />
+
+      {/* sea level, the other end of the argument */}
+      <g opacity={mark}>
+        <line x1={sx - 44} y1={ySea} x2={W * 0.50} y2={ySea} stroke={rgba(theme.cream, 0.45)} strokeWidth={3} />
+        <text x={W * 0.395} y={ySea - 26} fontFamily="CapBold" fontSize={30} letterSpacing="0.24em" fill={rgba(theme.cream, 0.8)}>SEA LEVEL</text>
+      </g>
+
+      {/* the distance between them, drawn as the object the eye should land on */}
+      <g opacity={bracket}>
+        <line x1={sx + 150} y1={yTop} x2={sx + 150} y2={ySea} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
+        <line x1={sx + 130} y1={yTop} x2={sx + 178} y2={yTop} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
+        <line x1={sx + 126} y1={ySea} x2={sx + 174} y2={ySea} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
+      </g>
     </svg>
   );
 };
+

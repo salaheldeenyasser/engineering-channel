@@ -1,7 +1,7 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { useLook } from "../theme";
-import { rgba } from "./kit";
+import { rgba, useCanvas } from "./kit";
 
 // P1 FRONTAL SECTION — we look straight into the fuselage barrel, one vanishing point.
 // Every acceptance item lives here: seats contained by the skin, an aisle floor with
@@ -21,6 +21,7 @@ export const Section: React.FC<{
   airTint?: number;     // 0..1 gold wash inside the cabin
   counterPop?: number;
 }> = ({ p, gap = 0, arrows = 0, valve = 0, cx = 540, cy = 840, scale = 1, tilt = 0, airTint = 0 }) => {
+  const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -58,7 +59,7 @@ export const Section: React.FC<{
   const intro = 1;
 
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <defs>
         <radialGradient id="innerG1" cx="50%" cy="34%" r="78%">
           <stop offset="0%" stopColor="#2A3138" />

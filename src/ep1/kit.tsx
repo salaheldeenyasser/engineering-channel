@@ -6,7 +6,13 @@ import {
 import { useLook } from "../theme";
 import type { Beat } from "./beats";
 
-export const W = 1080, H = 1920;
+// The canvas is the composition's own frame, not a constant. Every scene lays itself
+// out from these two numbers, so one set of components renders both the 1920x1080
+// episode and the 1080x1920 shorts without a second build.
+export const useCanvas = () => {
+  const { width, height } = useVideoConfig();
+  return { W: width, H: height };
+};
 
 export const rgba = (hex: string, a: number) => {
   const h = hex.replace("#", "");
@@ -24,7 +30,8 @@ export const Fonts: React.FC = () => (
 
 /* ---------------- the night world: sky, ground, reeds ---------------- */
 
-export const Sky: React.FC<{ moon?: boolean }> = ({ moon = true }) => {
+export const Sky: React.FC<{ moon?: boolean; dry?: boolean }> = ({ moon = true, dry = false }) => {
+  const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -82,7 +89,7 @@ export const Sky: React.FC<{ moon?: boolean }> = ({ moon = true }) => {
           })}
         </div>
       ) : null}
-      {st.rain ? (
+      {st.rain && !dry ? (
         <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
           {drops.map((d, i) => (
             <line key={i} x1={d.x} y1={d.y} x2={d.x + d.len * 0.22} y2={d.y + d.len}
@@ -95,6 +102,7 @@ export const Sky: React.FC<{ moon?: boolean }> = ({ moon = true }) => {
 };
 
 export const Ground: React.FC = () => {
+  const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -142,6 +150,7 @@ export const Ground: React.FC = () => {
 };
 
 export const Band: React.FC<{ blades?: boolean }> = ({ blades: showBlades = true }) => {
+  const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -176,6 +185,7 @@ export const Band: React.FC<{ blades?: boolean }> = ({ blades: showBlades = true
 /* ---------------- grade, vignette, grain ---------------- */
 
 export const Grade: React.FC = () => {
+  const { W, H } = useCanvas();
   const { L } = useLook();
   const frame = useCurrentFrame();
   return (
@@ -245,6 +255,7 @@ export const ValueLayer: React.FC<{ pattern: string }> = ({ pattern }) => {
 /* ---------------- captions: unchanged engine, card-driven ---------------- */
 
 export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
+  const { W } = useCanvas();
   const { theme, L } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -267,6 +278,51 @@ export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
   const span = pageEnd - pageStart;
   const isLast = pageIdx === beat.pages.length - 1;
   const fadeOut = isLast ? interpolate(local, [span - 0.10, span], [1, 0], { extrapolateRight: "clamp" }) : 1;
+
+  /* ---- the line-break rule: a gold phrase is one unbreakable run, and the block
+     is held to maxLines by shrinking the type rather than adding a line ---- */
+  type Tok = { w: string; k: string };
+  const flat: Tok[] = [];
+  page.forEach((line) => line.forEach(([w, k]) => flat.push({ w, k })));
+  const groups: Tok[][] = [];
+  let run: Tok[] = [];
+  flat.forEach((t) => {
+    if (t.k === "h") { run.push(t); return; }
+    if (run.length) { groups.push(run); run = []; }
+    groups.push([t]);
+  });
+  if (run.length) groups.push(run);
+
+  const avail = W - 2 * L.type.captionPad;
+  const tokW = (t: Tok, scale: number) => {
+    const size = (t.k === "h" ? L.type.heroSize : L.type.captionSize) * scale;
+    return size * (0.545 * t.w.length + 0.2);
+  };
+  const pack = (scale: number) => {
+    const lines: Tok[][] = [];
+    let cur: Tok[] = [], w = 0;
+    groups.forEach((g) => {
+      const gw = g.reduce((n, t) => n + tokW(t, scale), 0);
+      if (cur.length && w + gw > avail) { lines.push(cur); cur = []; w = 0; }
+      cur.push(...g);
+      w += gw;
+    });
+    if (cur.length) lines.push(cur);
+    return lines;
+  };
+  // portrait keeps the authored breaks exactly as they were; only a look that
+  // states maxLines opts into the re-flow rule
+  const authored = L.type.maxLines === undefined;
+  let scale = 1;
+  let lines: Tok[][] = authored ? page.map((line) => line.map(([w, k]) => ({ w, k }))) : pack(scale);
+  if (!authored) {
+    const maxLines = L.type.maxLines as number;
+    while (lines.length > maxLines && scale > 0.68) {
+      scale = Math.round((scale - 0.03) * 100) / 100;
+      lines = pack(scale);
+    }
+  }
+
   let wi = 0;
   return (
     <div style={{
@@ -278,15 +334,15 @@ export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
         transform: "translate(-50%,-50%)", filter: `blur(${L.dof.glowBlur}px)`,
         background: "radial-gradient(ellipse at 50% 50%, rgba(8,5,3,0.88) 0%, rgba(8,5,3,0.66) 46%, rgba(8,5,3,0) 74%)",
       }} />
-      {page.map((line, li) => (
+      {lines.map((line, li) => (
         <div key={li} style={{ position: "relative", textAlign: "center", lineHeight: 1.16 }}>
-          {line.map(([word, kind], k) => {
+          {line.map((t, k) => {
             const i = wi++;
             const delay = i * L.type.wordStagger;
             const a = Math.max(0, local - delay);
             const sp = spring({ frame: a * fps, fps, config: L.spring.word });
-            const color = kind === "h" ? theme.hero : theme.cream;
-            const size = kind === "h" ? L.type.heroSize : L.type.captionSize;
+            const color = t.k === "h" ? theme.hero : theme.cream;
+            const size = (t.k === "h" ? L.type.heroSize : L.type.captionSize) * scale;
             return (
               <span key={k} style={{
                 display: "inline-block", whiteSpace: "pre", fontFamily: "CapXBold",
@@ -295,7 +351,7 @@ export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
                 transform: `translateY(${interpolate(sp, [0, 1], [22, 0])}px) scale(${interpolate(sp, [0, 1], [0.94, 1])})`,
                 textShadow: "0 10px 30px rgba(0,0,0,0.65), 0 2px 0 rgba(20,12,6,0.9)",
               }}>
-                {word}{k < line.length - 1 ? " " : ""}
+                {t.w}{k < line.length - 1 ? " " : ""}
               </span>
             );
           })}
@@ -305,9 +361,27 @@ export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
   );
 };
 
+/* ---------------- the label rule: a number and its unit are one run ---------------- */
+
+export const NumUnit: React.FC<{
+  num: string; unit?: string; numSize: number; unitSize: number;
+  color?: string; unitColor?: string; gap?: number; glow?: number;
+}> = ({ num, unit, numSize, unitSize, color = "#FFF6E4", unitColor, gap = 14, glow = 0 }) => (
+  <span style={{ whiteSpace: "nowrap", display: "inline-flex", alignItems: "baseline", gap }}>
+    <span style={{
+      fontFamily: "NumAnton", fontSize: numSize, lineHeight: 1, color,
+      textShadow: glow > 0 ? `0 0 30px rgba(227,169,59,${glow}), 0 8px 24px rgba(0,0,0,0.7)` : undefined,
+    }}>{num}</span>
+    {unit ? (
+      <span style={{ fontFamily: "CapBold", fontSize: unitSize, letterSpacing: "0.24em", color: unitColor ?? rgba("#F4EFE6", 0.9) }}>{unit}</span>
+    ) : null}
+  </span>
+);
+
 /* ---------------- the docked counter ---------------- */
 
 export const Counter: React.FC<{ value: number; label?: string; pop?: number; show?: number }> = ({ value, label = "CYCLES", pop = 0, show }) => {
+  const { W, H } = useCanvas();
   const { L } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -316,23 +390,21 @@ export const Counter: React.FC<{ value: number; label?: string; pop?: number; sh
   const p = Math.max(spring({ frame: frame - tickFrame, fps, config: L.spring.counter }), 0.6);
   const on = show === undefined ? interpolate(sec, [0.4, 0.9], [0, 1], { extrapolateRight: "clamp" })
     : interpolate(sec, [show, show + 0.08], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const beside = !!(L as any).layout?.counterBeside;
   return (
     <div style={{
-      position: "absolute", right: L.type.counterRight, top: L.type.counterTop, textAlign: "right",
+      position: "absolute",
+      ...(beside
+        ? { left: W * 0.20 + H * 0.21 + 56, top: H * 0.30 - 44, textAlign: "left" as const }
+        : { right: L.type.counterRight, top: L.type.counterTop, textAlign: "right" as const }),
       opacity: on,
+      transform: `scale(${1 + 0.16 * (1 - p)})`, transformOrigin: beside ? "0% 60%" : "100% 60%",
     }}>
-      <div style={{
-        fontFamily: L.type.num, fontSize: L.type.counterSize, lineHeight: 1, color: "#FFF6E4",
-        transform: `scale(${1 + 0.18 * (1 - p)})`, transformOrigin: "100% 60%",
-        textShadow: `0 0 30px rgba(227,169,59,${0.28 + 0.5 * p}), 0 10px 26px rgba(0,0,0,0.75)`,
-      }}>{value.toLocaleString("en-US")}</div>
-      <div style={{
-        fontFamily: L.type.cap, fontSize: L.type.counterLabelSize, letterSpacing: "0.34em",
-        color: rgba("#E3A93B", 0.92), marginTop: 6, textShadow: "0 6px 18px rgba(0,0,0,0.8)",
-      }}>{label}</div>
+      <NumUnit num={value.toLocaleString("en-US")} unit={label} numSize={L.type.counterSize} unitSize={L.type.counterLabelSize} glow={0.28 + 0.5 * p} />
     </div>
   );
 };
+
 
 /* ---------------- type helpers ---------------- */
 

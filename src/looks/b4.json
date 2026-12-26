@@ -175,5 +175,20 @@
     "staticRing": 1,
     "arrowBase": 8,
     "arrowGain": 120
+  },
+  "layout": {
+    "square": {
+      "S": 400,
+      "cx": 318,
+      "cy": 742,
+      "jw": 300,
+      "jh": 470,
+      "jx": 812,
+      "jy": 760,
+      "labelTop": 1032,
+      "labelLines": 2
+    },
+    "heroCy": 0.4,
+    "heroK": 1.0
   }
 }

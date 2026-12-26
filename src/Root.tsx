@@ -6,6 +6,7 @@ import lookA from "./look.json";
 import lookB from "./looks/b.json";
 import lookB2 from "./looks/b2.json";
 import lookB4 from "./looks/b4.json";
+import lookB4W from "./looks/b4w.json";
 import { Ep1 } from "./ep1/Ep1";
 
 const A: React.FC = () => (
@@ -38,12 +39,21 @@ const Minute: React.FC = () => (
   </LookProvider>
 );
 
+// The episode is 1920x1080 landscape; 1080x1920 is the shorts format. One set of
+// components renders both, and every per-format number lives in its look file.
+const MinuteWide: React.FC = () => (
+  <LookProvider look={lookB4W as unknown as typeof lookA}>
+    <Ep1 />
+  </LookProvider>
+);
+
 export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="Proof" component={A} durationInFrames={840} fps={30} width={1080} height={1920} />
     <Composition id="ProofB" component={B} durationInFrames={840} fps={30} width={1080} height={1920} />
     <Composition id="ProofB2" component={B2} durationInFrames={840} fps={30} width={1080} height={1920} />
     <Composition id="Ep1" component={Minute} durationInFrames={1816} fps={30} width={1080} height={1920} />
+    <Composition id="Ep1Wide" component={MinuteWide} durationInFrames={1816} fps={30} width={1920} height={1080} />
     <Composition id="ProofB4" component={B4} durationInFrames={840} fps={30} width={1080} height={1920} />
   </>
 );

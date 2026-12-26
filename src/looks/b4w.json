@@ -1,0 +1,199 @@
+{
+  "palette": {
+    "base": "#0B0508",
+    "deep": "#080305",
+    "hero": "#E3A93B",
+    "cream": "#F4EFE6",
+    "cool": "#12395D",
+    "red": "#9E3B26",
+    "skin": {
+      "hi": "#E8EEF2",
+      "mid": "#BCC6CC",
+      "lo": "#7F8B93",
+      "edge": "#1F262C"
+    },
+    "night2": "#111926",
+    "brown1": "#451C0A",
+    "brown2": "#6F380F",
+    "brown3": "#835334",
+    "skin1": "#AA724A",
+    "skin2": "#C9946A",
+    "moon1": "#12395D",
+    "moon2": "#2F4969",
+    "moon3": "#637E99",
+    "moonCore": "#C8C4BA",
+    "spec": "#DCEBFF",
+    "bounce": "#C9946A",
+    "metalHi": "#F2F7FB",
+    "metalLo": "#4E5A62"
+  },
+  "ease": {
+    "out": [
+      0.22,
+      1,
+      0.36,
+      1
+    ],
+    "inOut": [
+      0.65,
+      0,
+      0.35,
+      1
+    ],
+    "soft": [
+      0.33,
+      1,
+      0.68,
+      1
+    ],
+    "camera": [
+      0.25,
+      0,
+      0.75,
+      1
+    ],
+    "hullIn": [
+      0.22,
+      1.4,
+      0.36,
+      1
+    ],
+    "hullOut": [
+      0.4,
+      0,
+      0.2,
+      1
+    ]
+  },
+  "spring": {
+    "soft": {
+      "damping": 200,
+      "mass": 1.2,
+      "stiffness": 90
+    },
+    "pop": {
+      "damping": 14,
+      "mass": 0.6,
+      "stiffness": 170
+    },
+    "word": {
+      "damping": 16,
+      "mass": 0.6,
+      "stiffness": 160
+    },
+    "counter": {
+      "damping": 13,
+      "mass": 0.55,
+      "stiffness": 190
+    },
+    "intro": {
+      "damping": 20,
+      "mass": 1.1,
+      "stiffness": 70
+    }
+  },
+  "type": {
+    "cap": "CapBold",
+    "capX": "CapXBold",
+    "num": "NumAnton",
+    "captionSize": 84,
+    "heroSize": 92,
+    "wordStagger": 0.11,
+    "captionTop": 660,
+    "captionPad": 190,
+    "counterSize": 190,
+    "counterLabelSize": 40,
+    "counterRight": 96,
+    "counterTop": 64,
+    "maxLines": 3
+  },
+  "camera": {
+    "pushFrom": 1.0,
+    "pushTo": 1.04,
+    "driftAmp": 3,
+    "driftHz": 0.18,
+    "origin": "50% 42%"
+  },
+  "light": {
+    "keyX": 22,
+    "keyY": 78,
+    "keyWarm": 0.26,
+    "fillX": 78,
+    "fillY": 18,
+    "fillCool": 0.62,
+    "gradeWarm": 0.14,
+    "gradeCool": 0.22,
+    "skinGrad": {
+      "cx": "34%",
+      "cy": "26%",
+      "r": "86%"
+    }
+  },
+  "dof": {
+    "hazeBlur": 34,
+    "hazeOpacity": 0.5,
+    "glowBlur": 22,
+    "parallax": 0.55
+  },
+  "vignette": {
+    "inner": 34,
+    "mid": 0.5,
+    "edge": 0.88
+  },
+  "grain": {
+    "freq": 0.9,
+    "octaves": 3,
+    "seedMod": 97,
+    "opacity": 0.08
+  },
+  "staging": {
+    "moon": 1,
+    "moonX": 22,
+    "moonY": 15,
+    "moonR": 118,
+    "halo": 1,
+    "rain": 1,
+    "band": 1,
+    "bandHeight": 230,
+    "parallaxMid": 0.03,
+    "cloudBand": 1,
+    "cloudDrift": 1,
+    "ground": 1,
+    "groundHorizon": 700,
+    "groundFrom": "#141C26",
+    "groundTo": "#3A2114",
+    "shadowLen": 1.35,
+    "shadowOpacity": 0.6,
+    "hazeMid": 0.3
+  },
+  "hull": {
+    "metal": 1,
+    "coldSpec": 0.85,
+    "coldSpecWidth": 16,
+    "bounce": 0.38,
+    "rimCool": 1,
+    "metalGrain": 0.05,
+    "staticRing": 1,
+    "arrowBase": 8,
+    "arrowGain": 120
+  },
+  "layout": {
+    "square": {
+      "S": 400,
+      "cx": 470,
+      "cy": 300,
+      "jw": 250,
+      "jh": 360,
+      "jx": 1408,
+      "jy": 360,
+      "labelTop": 566,
+      "labelLines": 1
+    },
+    "heroCy": 0.305,
+    "heroK": 0.72,
+    "counterBeside": true,
+    "cornerR": 0.235,
+    "cornerCy": 0.345
+  },
+  "captions": false
+}
