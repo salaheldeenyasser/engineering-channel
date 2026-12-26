@@ -195,11 +195,11 @@ export const Ep1: React.FC = () => {
           </>
         );
       case "mountain": {
-        /* the cabin becomes the icon instead of being replaced by it: over 0.45 s the
+        /* the cabin becomes the icon instead of being replaced by it: over half a second the
            section that ended the previous beat shrinks into the icon's own slot while the
            chart fades up, so the cut is a move rather than a snap. The shrinking section
            lands on exactly the icon's geometry, so the handover cannot be seen. */
-        const mt = interpolate(sec - beat.s, [0, 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+        const mt = interpolate(sec - beat.s, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.45, 0, 0.55, 1) });
         const c0x = W / 2, c0y = H * (wide ? Math.max(heroCy, 0.44) : heroCy);
         const s0 = 1.52 * heroK * (wide ? 1.26 : 1);
         return (

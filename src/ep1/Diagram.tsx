@@ -319,12 +319,8 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
         <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={rgba(theme.cream, p.o * (1 - 0.55 * climb))} />
       )) : null}
 
-      {/* the aircraft riding the strip, in side elevation, nose right */}
-      <g transform={`translate(${sx + 120} ${acY - 44})`}>
-        <Comet len={(W > H ? 330 : 420) * U} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
-      </g>
-
-      {/* the mark at 35,000 */}
+      {/* the mark at 35,000, drawn before the aircraft so the dashes pass behind the
+          fuselage instead of cutting across it */}
       <g opacity={interpolate(climb, [0.1, 0.35], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
         <line x1={sx - 44} y1={yFor(35000)} x2={sx + 640 * U} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
         {stageNum ? (
@@ -332,6 +328,15 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
             <text x={sx + 366 * U} y={yFor(35000) - 20 * U} fontFamily="NumAnton" fontSize={capP(W, H, 54 * U)} fill={rgba(theme.cream, 0.95)}>35,000<tspan fontFamily="CapBold" fontSize={capP(W, H, 22)} letterSpacing="0.3em" fill={rgba(theme.hero, 0.9)} dx={14} dy={-2}>FEET</tspan></text>
           </>
         ) : null}
+      </g>
+
+      {/* the aircraft riding the strip, in side elevation, nose right. The underside of
+          the drawing (the wing root) is 88 of its own units below the origin, so the origin
+          sits that far above the 35,000 mark and the underside rests on it: the aeroplane
+          reads as that value on the scale instead of floating above it. Drawn after the
+          mark, so no dash crosses the skin. */}
+      <g transform={`translate(${sx + 120} ${acY - 88 * ((W > H ? 330 : 420) * U) / 1000})`}>
+        <Comet len={(W > H ? 330 : 420) * U} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
       </g>
 
       {/* the clock, thirty seconds */}
