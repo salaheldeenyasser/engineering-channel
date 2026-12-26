@@ -1,26 +1,7 @@
-# renders and every other generated video output
+# dependencies and build output
+node_modules/
 out/
 render/
-*.mp4
-*.mov
-*.webm
-*.mkv
-*.gif
-*.jpg
-*.jpeg
-*.png
-*.webp
-
-# audio masters and any other media asset
-*.wav
-*.mp3
-*.m4a
-*.aac
-*.aiff
-*.flac
-
-# dependencies and tool output
-node_modules/
 .cache/
 .remotion/
 dist/

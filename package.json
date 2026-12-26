@@ -1,21 +1,18 @@
 {
-  "name": "engineering-channel",
+  "name": "proof",
   "version": "1.0.0",
-  "description": "Illustrated engineering channel: code-drawn explainer videos built with Remotion",
+  "description": "",
   "main": "index.js",
   "scripts": {
-    "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Ep1 out/ep1.mp4",
-    "still": "remotion still src/index.ts Ep1 out/still.png --frame=0"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "Salaheldeen Yasser",
-  "license": "UNLICENSED",
+  "author": "",
+  "license": "ISC",
   "dependencies": {
     "@remotion/cli": "^4.0.551",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551"
-  },
-  "private": true
+  }
 }

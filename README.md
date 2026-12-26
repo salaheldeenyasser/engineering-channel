@@ -1,80 +1,58 @@
-# engineering-channel
+# The Comet episode, episode 1
 
-Source for an illustrated engineering channel: short vertical films that explain how
-engineered things fail, drawn entirely in code. There are no stills, no stock plates and
-no raster art anywhere in the pipeline. Every frame is React components rendered by
-Remotion at 1080x1920, 30 fps, with the narration as a separate audio bed.
+A one-minute explainer about the de Havilland Comet's square windows, built as a
+Remotion project. One set of components renders two formats; every per-format
+number lives in a look file, so the portrait build is never a crop of the
+landscape one.
 
-The style is a night ground: a dark, lit-from-within field with one object or one
-diagram as the subject, cream linework, a single gold accent, and a caption engine that
-carries the script at the bottom of the frame. One style per video.
+## What is here
 
-## The six staging patterns
+- `src/ep1/` — the minute: components (`kit.tsx`, `Detail.tsx`, `Diagram.tsx`,
+  `Side.tsx`, `Section.tsx`), the composition (`Ep1.tsx`) and the look files
+  (`src/looks/b4w.json` landscape, `b4v.json` portrait).
+- `src/looks/` — palette, type scale, layout and per-format rules. Landscape has
+  `captions: false`: no burned-in captions in the 16:9 cut, the subtitle track is
+  a sidecar `.srt`. Portrait keeps its word-by-word captions.
+- `public/` — the narration master (`ep1_min.wav`, 60.5 s), the music bed
+  (`beat.wav`) and the three fonts. These are source, not output, and are tracked.
+- `docs/` — the shot list for the full episode, and the script and style card.
+- `out/ep1_landscape.srt` — the subtitle track for the landscape cut (133 cues).
 
-Every beat in a shot list is assigned one pattern. A pattern fixes the projection, the
-ground and the motion vocabulary, so a change of projection is a cut to a different
-pattern, never a mix inside one frame.
+## Compositions
 
-| Pattern | Name | What it is | Where it is used |
-| --- | --- | --- | --- |
-| P1 | Frontal section | Straight into a fuselage cross-section, interior receding to one vanishing point inside the circle. | Pressure, the cycle, tank tests: anything where the section is the subject |
-| P2 | Night wide | Empty environment: sky, moon, reeds and ground, the object small in the middle third. | Transitions, held breaths, opening and closing images |
-| P3 | Diagram ground | Flat linework laid on the night ground plane, read from slightly above: sheets, strips, bars, traces, routes. | Mechanism, measurement, route, chronology |
-| P4 | Close detail | One element fills the frame in the dark: a rivet, a corner radius, a pane. | The smallest objects, and beats where scale is the argument |
-| P5 | Title card | Type on the night ground with a place to stand: horizon, ground plane, route. | Dates, registrations, counts that deserve their own beat |
-| P6 | Section side | True side elevation of an aircraft in silhouette, orthographic. | Flight paths, break-ups, the fleet, the test rig |
+| id | format | what it is |
+| --- | --- | --- |
+| `Ep1Wide` | 1920x1080 | the landscape minute, no burned-in captions |
+| `Ep1` | 1080x1920 | the portrait minute, captions on (the shorts build) |
 
-## The look config
+Both are 1816 frames at 30 fps.
 
-`src/looks/b4.json` is the active look, and it is the single place a style change
-happens. Palette, caption metrics, type, easing and spring constants all live there.
-Nothing in the components hardcodes a colour or a timing curve: they read the look
-through `useLook()` (`src/theme.ts`). Retargeting the style is an edit to that file plus
-a re-render, never a code change.
-
-`src/look.json` and `src/looks/b.json`, `src/looks/b2.json` are earlier variants, kept
-so the look system stays honest: the same geometry renders under different configs.
-
-## Rendering one segment
-
-Install and start the studio:
+## Clone to rendered minute
 
     npm install
-    npx remotion studio src/index.ts
+    npx remotion render src/index.ts Ep1Wide out/ep1_landscape.mp4
 
-Render a segment (frame numbers come from the beat sheet in `src/ep1/beats.ts`):
+For the portrait cut:
 
-    npx remotion render src/index.ts Ep1 out/seg.mp4 --frames=460-689 --concurrency=1
+    npx remotion render src/index.ts Ep1 out/ep1_portrait.mp4
 
-Render a single frame to check a scene before committing to a render:
+A Chrome or Chromium binary is required. Remotion downloads one on first run; if
+the machine blocks that, pass the path explicitly:
 
-    npx remotion still src/index.ts Ep1 out/check.png --frame=520
+    npx remotion render src/index.ts Ep1Wide out/ep1_landscape.mp4 \
+      --browser-executable=/usr/bin/google-chrome
 
-A finished segment is muxed with its audio bed:
+Rendering is CPU-bound and single-core safe at `--concurrency=1`. On a one-core
+box the full minute takes about eleven minutes; render in frame ranges
+(`--frames=0-249`, `--frames=250-499`, ...) and concatenate if a run may be
+interrupted.
 
-    ffmpeg -i out/seg.mp4 -i <bed>.wav -c:v copy -c:a aac -b:a 192k -shortest out/final.mp4
+## Audio and subtitles
 
-Long renders are cut into chunks of about 200 frames and concatenated, because a single
-process on one CPU times out past roughly 230 frames.
+The picture and the narration are muxed at the end:
 
-## Layout
+    ffmpeg -f concat -safe 0 -i list.txt -i public/ep1_min.wav \
+      -c:v copy -c:a aac -b:a 192k -shortest out/ep1_landscape.mp4
 
-    src/index.ts        Remotion entry
-    src/Root.tsx        compositions: Ep1 (the episode) plus the proof variants
-    src/theme.ts        look context; every component reads its constants here
-    src/looks/          look configs; b4.json is the active one
-    src/ep1/beats.ts    the beat sheet: times, pattern, scene, caption pages
-    src/ep1/Ep1.tsx     the composition: scene switch, sky, ground, grade, captions
-    src/ep1/kit.tsx     shared kit: ground, bands, grade, captions, counters, labels
-    src/ep1/Section.tsx P1 frontal section
-    src/ep1/Detail.tsx  P4 close detail: window, rivet, square inch
-    src/ep1/Diagram.tsx P3 diagram ground: outline, calendar, corner, gauge, strips
-    src/ep1/Side.tsx    P6 section side: scale, two aircraft
-    src/scenes/         the earlier cabin proof scene
-    docs/               shot list, script, style card, design rules, rebuild notes
-
-## What is not in this repo
-
-Renders, contact sheets, audio beds, audio masters and node_modules. `.gitignore` keeps
-all of them out. A clone of this repo cannot produce a film without the narration bed,
-which is supplied separately.
+`out/ep1_landscape.srt` is generated from the same timeline as the picture
+(`/workspace/ep1/timeline.json`), so cue text and timing match the narration.

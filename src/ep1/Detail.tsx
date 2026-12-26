@@ -191,9 +191,9 @@ export const DetailRivet: React.FC<{ start: number }> = ({ start }) => {
           {/* the radius: one open quarter-arc, tangent to both straight edges, centre marked,
               and the R 76 mm leader running to that centre */}
           <g opacity={callout}>
-            <path d={`M${cx} ${cy - R} A${R} ${R} 0 0 1 ${cx + R} ${cy}`}
-              fill="none" stroke={rgba(theme.hero, 0.98)} strokeWidth={6} strokeLinecap="round" />
-            <line x1={cx} y1={cy} x2={cx + R * Math.SQRT1_2} y2={cy - R * Math.SQRT1_2}
+            <path d={`M${cx} ${cy + R} A${R} ${R} 0 0 1 ${cx + R} ${cy}`}
+              fill="none" stroke={rgba(theme.hero, 0.98)} strokeWidth={7} strokeLinecap="round" />
+            <line x1={cx} y1={cy} x2={cx + R * Math.SQRT1_2} y2={cy + R * Math.SQRT1_2}
               stroke={rgba(theme.hero, 0.55)} strokeWidth={3} strokeDasharray="12 10" />
             <circle cx={cx} cy={cy} r={11} fill={rgba(theme.hero, 1)} />
             <circle cx={cx} cy={cy} r={22} fill="none" stroke={rgba(theme.hero, 0.55)} strokeWidth={3} />
