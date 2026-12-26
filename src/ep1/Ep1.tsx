@@ -199,7 +199,9 @@ export const Ep1: React.FC = () => {
            section that ended the previous beat shrinks into the icon's own slot while the
            chart fades up, so the cut is a move rather than a snap. The shrinking section
            lands on exactly the icon's geometry, so the handover cannot be seen. */
-        const mt = interpolate(sec - beat.s, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.45, 0, 0.55, 1) });
+        /* linear on purpose: an eased curve puts most of the scale change in a few
+           frames in the middle, which reads as the same snap over a longer window */
+        const mt = interpolate(sec - beat.s, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.linear });
         const c0x = W / 2, c0y = H * (wide ? Math.max(heroCy, 0.44) : heroCy);
         const s0 = 1.52 * heroK * (wide ? 1.26 : 1);
         return (
