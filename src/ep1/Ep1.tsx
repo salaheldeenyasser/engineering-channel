@@ -208,7 +208,9 @@ export const Ep1: React.FC = () => {
           <>
             <Section p={p15} arrows={0} gap={0.9} airTint={0.20} cx={W / 2} cy={H * heroCy} scale={1.52 * heroK * (pull15 / 0.92)} />
             <div style={{ position: "absolute", left: W > H ? W * 0.10 : 40, top: W > H ? H * 0.10 : H * 0.055, opacity: Math.min(1, arrows15 * 1.3) }}>
-              <NumUnit num="8.25" unit="PSI" numSize={108} unitSize={38} glow={0.45} />
+              {/* the box fit scales this beat, so the suffix is sized against the fit: the
+                  label keeps its 38 px on screen instead of shrinking to 33.6 under the floor */}
+              <NumUnit num="8.25" unit="PSI" numSize={108} unitSize={Math.round(38 / fit.k)} glow={0.45} />
             </div>
           </>
         );
