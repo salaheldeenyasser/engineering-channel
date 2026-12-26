@@ -2,7 +2,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
 import { rgba, Label, Num, useCanvas } from "./kit";
-import { unit, ax, windowGeom, cornerGeom, roundRect } from "./geom";
+import { unit, ax, windowGeom, cornerGeom, roundRect, capP } from "./geom";
 
 // P4 CLOSE DETAIL — one element fills the frame in the dark. Macro, no vanishing point.
 
@@ -230,8 +230,8 @@ export const DetailRivet: React.FC<{ start: number }> = ({ start }) => {
 
       {/* labels at one scale, clear of the window */}
       <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[1]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: 54 * U, letterSpacing: "0.02em", color: rgba(theme.hero, 0.98), opacity: 0.95 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>R 76 mm</div>
-      <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[2]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.10em", color: rgba("#F4EFE6", 0.98), opacity: 0.96 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>CORNER RADIUS</div>
-      <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[0]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.12em", color: rgba("#F4EFE6", 0.98), opacity: 0.98 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>RIVET HOLE 4 mm</div>
+      <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[2]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: capP(W, H, 34), letterSpacing: "0.10em", color: rgba("#F4EFE6", 0.98), opacity: 0.96 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>CORNER RADIUS</div>
+      <div style={{ position: "absolute", left: labelLeft, top: Math.max(16, labelTop[0]), width: labelW, textAlign: labelAlign, fontFamily: "CapBold", fontSize: capP(W, H, 34), letterSpacing: "0.12em", color: rgba("#F4EFE6", 0.98), opacity: 0.98 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>RIVET HOLE 4 mm</div>
     </>
   );
 };

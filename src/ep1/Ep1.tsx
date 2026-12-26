@@ -194,13 +194,32 @@ export const Ep1: React.FC = () => {
             <Section p={p12} valve={valve12} gap={gap12} airTint={0.22 * valve12} cx={W / 2} cy={H * (W > H ? Math.max(heroCy, 0.44) : heroCy)} scale={1.52 * heroK * (W > H ? 1.26 : 1)} />
           </>
         );
-      case "mountain":
+      case "mountain": {
+        /* the cabin becomes the icon instead of being replaced by it: over 0.45 s the
+           section that ended the previous beat shrinks into the icon's own slot while the
+           chart fades up, so the cut is a move rather than a snap. The shrinking section
+           lands on exactly the icon's geometry, so the handover cannot be seen. */
+        const mt = interpolate(sec - beat.s, [0, 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+        const c0x = W / 2, c0y = H * (wide ? Math.max(heroCy, 0.44) : heroCy);
+        const s0 = 1.52 * heroK * (wide ? 1.26 : 1);
         return (
           <>
-            <DiagMountain start={beat.s} />
-            <Section p={0.35} cx={W * 0.58} cy={H * 0.185} scale={0.36 * heroK} gap={0.9} />
+            <AbsoluteFill style={{ opacity: mt }}>
+              <DiagMountain start={beat.s} />
+            </AbsoluteFill>
+            {mt < 1 ? (
+              <AbsoluteFill style={{ opacity: 1 - mt }}>
+                <Section p={1 - 0.65 * mt} valve={1 - mt} gap={1 - 0.1 * mt} airTint={0.22 * (1 - mt)}
+                  cx={c0x + (W * 0.58 - c0x) * mt} cy={c0y + (H * 0.185 - c0y) * mt}
+                  scale={s0 + (0.36 * heroK - s0) * mt} />
+              </AbsoluteFill>
+            ) : null}
+            <AbsoluteFill style={{ opacity: interpolate(mt, [0.6, 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+              <Section p={0.35} cx={W * 0.58} cy={H * 0.185} scale={0.36 * heroK} gap={0.9} />
+            </AbsoluteFill>
           </>
         );
+      }
       case "square":
         return <DetailSquare start={beat.s} />;
       case "spread":

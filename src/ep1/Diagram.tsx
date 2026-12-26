@@ -279,7 +279,10 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
   const local = useLocal(start);
 
   const sx = W > H ? ax(W, H, 0.122) : W * 0.26, top = H * 0.14, bot = H * 0.615;
-  const climb = interpolate(local, [0.12, 0.72], [0, 1], {
+  /* the aeroplane must be at 35,000 before the caption says it cruises there: the words
+     "thirty-five thousand" land 0.33-0.55 s into the beat, so the climb finishes at 0.36 s
+     and holds instead of arriving with them */
+  const climb = interpolate(local, [0.02, 0.36], [0, 1], {
     extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.35, 0.05, 0.25, 1),
   });
   const yFor = (ft: number) => interpolate(ft, [0, 40000], [bot, top]);
