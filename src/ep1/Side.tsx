@@ -127,8 +127,12 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
   const { fps } = useVideoConfig();
   const local = frame / fps - start;
 
+  const wide = W > H;
   const band = H * 0.86;
-  const LEN = Math.min(W * 0.34, H * 0.62);
+  /* portrait is not a shrunk landscape: the two aeroplanes are sized off the frame
+     width and stacked up the climb, so they read at phone size instead of huddling
+     in the top corner as two specks */
+  const LEN = wide ? Math.min(W * 0.34, H * 0.62) : W * 0.62;
 
   // each aircraft climbs from the airport band, then breaks
   const plane = (t0: number, x0: number, y0: number, brk: number, idp: string, kx = 1, ky = 1) => {
@@ -200,8 +204,18 @@ export const SideTwo: React.FC<{ start: number }> = ({ start }) => {
       <ellipse cx={W / 2} cy={band - H * 0.34} rx={W * 0.78} ry={H * 0.52} fill={rgba("#C9DCEA", 0.065)} filter="url(#sheetShadow)" />
       <ellipse cx={W / 2} cy={band - H * 0.18} rx={W * 0.36} ry={H * 0.19} fill={rgba("#E3A93B", 0.10)} filter="url(#sheetShadow)" />
 
-      {plane(0.0, W * 0.14, band - H * 0.36, 3.62, "a", 0.8, 0.9)}
-      {plane(0.55, W * 0.42, band - H * 0.24, 4.18, "b", 0.5, 0.6)}   // nose inside the frame in both cuts
+      {wide ? (
+        <>
+          {plane(0.0, W * 0.14, band - H * 0.36, 3.62, "a", 0.8, 0.9)}
+          {plane(0.55, W * 0.42, band - H * 0.24, 4.18, "b", 0.5, 0.6)}
+        </>
+      ) : (
+        <>
+          {plane(0.0, -W * 0.18, band - H * 0.46, 3.62, "a", 1.35, 1.05)}
+          {plane(0.55, -W * 0.04, band - H * 0.28, 4.18, "b", 1.0, 0.95)}
+        </>
+      )}
+      {/* both noses stay inside the frame at the top of the climb in either cut */}
 
       <Label x={W * 0.059} y={H * 0.88} size={26} opacity={0.5}>ROME  1954</Label>
     </svg>
