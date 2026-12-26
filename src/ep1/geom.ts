@@ -75,3 +75,43 @@ export const gaugeGeom = (W: number, H: number) => {
   const left = W / 2 - total / 2;
   return { cx: left + r, cy: H * 0.34, r, counterLeft: left + 2 * r + gap, counterTop: H * 0.34 - 74 };
 };
+
+/* ---------------- the shared portrait layout box ----------------
+   One vertical box every portrait beat's content sits in, so the column stops being a
+   horizontal strip with dead space under it and no beat crowds the caption.
+
+     floor   0.075H   the highest any subject or its label may reach
+     ceiling 0.605H   the lowest, set by the two approved lockups (00:35 ends 1152,
+                      00:55 ends 1158) and by the caption band, which starts at 0.6438H
+
+   The box is a floor and a ceiling, not a stretch: a beat inside it is untouched, a
+   beat outside it is fitted by a translate, and only content taller than the box is
+   scaled down. Fitting preserves composition, so no beat is re-laid-out to meet it.
+
+   The bands below are measured, not guessed: content bbox per beat, taken from the
+   portrait still at the beat's settle frame with a 110 luminance threshold, which
+   keeps the subject and its labels and drops the ground glow and the air ticks. */
+export const BOX = { top: 0.075, bottom: 0.605 };
+
+export const boxFit = (H: number, top: number, bottom: number) => {
+  const T = H * BOX.top, B = H * BOX.bottom, boxH = B - T;
+  if (top >= T && bottom <= B) return { k: 1, dy: 0 };        // already inside: leave it alone
+  const span = Math.max(1, bottom - top);
+  const k = Math.min(1, boxH / span);
+  const c = (top + bottom) / 2;
+  return { k: +k.toFixed(4), dy: Math.round((T + B) / 2 - H / 2 - k * (c - H / 2)) };
+};
+
+// measured content bands, portrait, per beat id: [top, bottom] in px of 1920
+export const MEASURED: Record<number, [number, number]> = {
+  0: [300, 684], 1: [539, 1111], 2: [230, 786], 3: [231, 332],
+  4: [304, 1120], 5: [192, 913], 6: [614, 1048], 7: [371, 1046],
+  8: [152, 1092], 9: [168, 1149], 10: [197, 1191], 11: [197, 1191],
+  12: [249, 1253], 13: [246, 1152], 14: [158, 1158], 15: [110, 1261],
+};
+
+export const portraitFit = (W: number, H: number, beatId: number) => {
+  if (W > H) return { k: 1, dy: 0 };
+  const m = MEASURED[beatId] ?? [0, H];
+  return boxFit(H, m[0], m[1]);
+};

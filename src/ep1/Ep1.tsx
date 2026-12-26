@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
 import { BEATS, beatAt } from "./beats";
+import { portraitFit } from "./geom";
 import { Band, Captions, Counter, DiagramGround, Fonts, Grade, Ground, Label, Num, NumUnit, SheetDefs, Sky, VALUES, ValueLayer, useCanvas, rgba } from "./kit";
 import { Section } from "./Section";
 import { DetailWindow, DetailRivet, DetailSquare } from "./Detail";
@@ -156,6 +157,8 @@ export const Ep1: React.FC = () => {
   const v = VALUES[beat.pattern] ?? VALUES.P1;
   const wide = beat.pattern === "P2" || beat.pattern === "P6";
   const capOff = L.captions === false;   // landscape carries no burned-in captions; the lower third is free
+  /* portrait: one shared box for the whole column (see geom.ts). Landscape is untouched. */
+  const fit = portraitFit(W, H, beat.id);
 
   const scene = (() => {
     switch (beat.scene) {
@@ -233,7 +236,7 @@ export const Ep1: React.FC = () => {
       <AbsoluteFill style={{
         transform: capOff
           ? `translateX(${-drift}px) translateY(${H * 0.07}px) scale(1.1)`
-          : `translateX(${-drift}px)`,
+          : `translateX(${-drift}px) translateY(${fit.dy}px) scale(${fit.k})`,
         transformOrigin: "50% 50%",
       }}>
         {beat.pattern === "P3" ? <DiagramGround /> : null}
