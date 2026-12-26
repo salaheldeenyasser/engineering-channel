@@ -261,8 +261,14 @@ export const DetailSquare: React.FC<{ start: number }> = ({ start }) => {
   // The equals lives in the gap between the square and the jug. Its length comes
   // from that gap, so portrait cannot collapse it onto the jug's edge.
   const gapPx = (jx - jw / 2) - (cx + S / 2 + g);
-  const eqX = ((cx + S / 2 + g) + (jx - jw / 2)) / 2;   // halfway between the square and the jug
-  const eqW = Math.min(176, Math.max(56, gapPx - 40));   // a clear 20 px either side of the equals
+  /* portrait stacks the square over the jug, so the equals turns into a horizontal
+     pair between them on the centre line and its length stops coming from a sideways
+     gap that no longer exists */
+  const stack = W <= H;
+  const eqX = stack ? W / 2 : ((cx + S / 2 + g) + (jx - jw / 2)) / 2;
+  const eqY = stack ? (lay.eqY ?? jy) : jy;
+  const eqGap = stack ? 26 : 52;
+  const eqW = stack ? (lay.eqW ?? 220) : Math.min(176, Math.max(56, gapPx - 40));
 
   return (
     <>
@@ -360,8 +366,8 @@ export const DetailSquare: React.FC<{ start: number }> = ({ start }) => {
 
         {/* ---- the equals that carries the statement ---- */}
         <g opacity={eq}>
-          <line x1={eqX - eqW / 2} y1={jy - 52} x2={eqX + eqW / 2} y2={jy - 52} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
-          <line x1={eqX - eqW / 2} y1={jy + 52} x2={eqX + eqW / 2} y2={jy + 52} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
+          <line x1={eqX - eqW / 2} y1={eqY - eqGap} x2={eqX + eqW / 2} y2={eqY - eqGap} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
+          <line x1={eqX - eqW / 2} y1={eqY + eqGap} x2={eqX + eqW / 2} y2={eqY + eqGap} stroke={rgba(theme.hero, 1)} strokeWidth={20} strokeLinecap="round" />
         </g>
       </svg>
 
@@ -371,7 +377,10 @@ export const DetailSquare: React.FC<{ start: number }> = ({ start }) => {
         opacity: 0.96 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)",
       }}>ONE SQUARE INCH</div>
       <div style={{
-        position: "absolute", left: Math.min(jx - W * 0.24, W - W * 0.48 - 24), width: W * 0.48, top: lay.labelTop, textAlign: "center",
+        position: "absolute",
+        left: stack ? W * 0.04 : Math.min(jx - W * 0.24, W - W * 0.48 - 24),
+        width: stack ? W * 0.92 : W * 0.48,
+        top: lay.labelTopJug ?? lay.labelTop, textAlign: "center",
         fontFamily: "CapBold", fontSize: 44, letterSpacing: "0.12em", color: rgba("#F7F2E9", 1),
         opacity: 0.96 * jug, textShadow: "0 6px 18px rgba(0,0,0,0.85)", lineHeight: 1.3,
       }}>{lay.labelLines === 1 ? "ONE GALLON OF WATER" : <>ONE GALLON<br />OF WATER</>}</div>

@@ -179,15 +179,18 @@
   },
   "layout": {
     "square": {
-      "S": 330,
-      "cx": 270,
-      "cy": 742,
+      "S": 300,
+      "cx": 540,
+      "cy": 330,
       "jw": 250,
-      "jh": 400,
-      "jx": 830,
-      "jy": 760,
-      "labelTop": 1032,
-      "labelLines": 2
+      "jh": 300,
+      "jx": 540,
+      "jy": 948,
+      "labelTop": 500,
+      "labelLines": 1,
+      "labelTopJug": 1115,
+      "eqY": 610,
+      "eqW": 220
     },
     "heroCy": 0.4,
     "heroK": 1.0
