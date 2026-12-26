@@ -1,0 +1,158 @@
+{
+  "palette": {
+    "base": "#140E09",
+    "deep": "#0A0705",
+    "hero": "#E8A33D",
+    "cream": "#F3E7D3",
+    "cool": "#173038",
+    "red": "#C0392B",
+    "skin": {
+      "hi": "#FBF3E2",
+      "mid": "#E6D5B4",
+      "lo": "#BFA983",
+      "edge": "#3A2A1A"
+    }
+  },
+  "ease": {
+    "out": [
+      0.16,
+      1,
+      0.3,
+      1
+    ],
+    "inOut": [
+      0.65,
+      0,
+      0.35,
+      1
+    ],
+    "soft": [
+      0.33,
+      1,
+      0.68,
+      1
+    ],
+    "camera": [
+      0.33,
+      0,
+      0.67,
+      1
+    ],
+    "hullIn": [
+      0.22,
+      1.4,
+      0.36,
+      1
+    ],
+    "hullOut": [
+      0.4,
+      0,
+      0.2,
+      1
+    ]
+  },
+  "spring": {
+    "soft": {
+      "damping": 200,
+      "mass": 1.2,
+      "stiffness": 90
+    },
+    "pop": {
+      "damping": 14,
+      "mass": 0.6,
+      "stiffness": 170
+    },
+    "word": {
+      "damping": 16,
+      "mass": 0.6,
+      "stiffness": 160
+    },
+    "counter": {
+      "damping": 13,
+      "mass": 0.55,
+      "stiffness": 190
+    },
+    "intro": {
+      "damping": 20,
+      "mass": 1.1,
+      "stiffness": 70
+    }
+  },
+  "type": {
+    "cap": "CapBold",
+    "capX": "CapXBold",
+    "num": "NumAnton",
+    "captionSize": 76,
+    "heroSize": 84,
+    "wordStagger": 0.09,
+    "captionTop": 1370,
+    "captionPad": 54,
+    "counterSize": 152,
+    "counterLabelSize": 34
+  },
+  "camera": {
+    "pushFrom": 1.0,
+    "pushTo": 1.055,
+    "driftAmp": 6,
+    "driftHz": 0.35,
+    "origin": "50% 42%"
+  },
+  "light": {
+    "keyX": 28,
+    "keyY": 24,
+    "keyWarm": 0.2,
+    "fillX": 76,
+    "fillY": 74,
+    "fillCool": 0.55,
+    "gradeWarm": 0.1,
+    "gradeCool": 0.16,
+    "skinGrad": {
+      "cx": "34%",
+      "cy": "26%",
+      "r": "86%"
+    }
+  },
+  "dof": {
+    "hazeBlur": 26,
+    "hazeOpacity": 0.55,
+    "glowBlur": 26,
+    "parallax": 0.35
+  },
+  "vignette": {
+    "inner": 42,
+    "mid": 0.42,
+    "edge": 0.82
+  },
+  "grain": {
+    "freq": 0.82,
+    "octaves": 3,
+    "seedMod": 97,
+    "opacity": 0.11
+  },
+  "staging": {
+    "moon": 0,
+    "moonX": 74,
+    "moonY": 20,
+    "moonR": 96,
+    "halo": 0,
+    "rain": 0,
+    "band": 0,
+    "bandHeight": 0,
+    "parallaxMid": 0,
+    "cloudBand": 0,
+    "cloudDrift": 0,
+    "ground": 0,
+    "groundHorizon": 1180,
+    "shadowLen": 0,
+    "shadowOpacity": 0,
+    "hazeMid": 0
+  },
+  "hull": {
+    "metal": 0,
+    "coldSpec": 0,
+    "coldSpecWidth": 0,
+    "bounce": 0,
+    "rimCool": 0,
+    "metalGrain": 0
+  }
+}

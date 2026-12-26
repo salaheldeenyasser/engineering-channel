@@ -1,0 +1,32 @@
+# renders and every other generated video output
+out/
+render/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.gif
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# audio masters and any other media asset
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.aiff
+*.flac
+
+# dependencies and tool output
+node_modules/
+.cache/
+.remotion/
+dist/
+build/
+
+# editor and system noise
+.DS_Store
+Thumbs.db
+*.log
