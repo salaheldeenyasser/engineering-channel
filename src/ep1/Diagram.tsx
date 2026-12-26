@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
+import { unit, windowGeom, cornerGeom, roundRect } from "./geom";
 import { rgba, Label, Num, Sheet, SheetDefs, useCanvas, drawn } from "./kit";
 import { Comet } from "./Side";
 
@@ -16,10 +17,13 @@ const useLocal = (start: number) => {
 /* ---------- beat 1: the window flattens into a rectangle with its corners taken off ---------- */
 export const DiagOutline: React.FC<{ start: number }> = ({ start }) => {
   const { W, H } = useCanvas();
+  const U = unit(W, H);
   const { theme } = useLook();
   const local = useLocal(start);
 
-  const x0 = W * 0.231, x1 = W * 0.769, y0 = H * 0.245, y1 = H * 0.615, r = W * 0.153;
+  const gw = windowGeom(W, H, 0.62, 0.56);
+  const x0 = W * 0.5 - gw.ww / 2, x1 = W * 0.5 + gw.ww / 2;
+  const y0 = H * 0.43 - gw.wh / 2, y1 = H * 0.43 + gw.wh / 2, r = gw.r;
   const arc = (Math.PI / 2) * r;           // length of each quarter arc
   const side = (len: number) => len;
 
@@ -68,6 +72,7 @@ export const DiagOutline: React.FC<{ start: number }> = ({ start }) => {
 /* ---------- beat 6: twelve months, two marks, three months between them ---------- */
 export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
   const { W, H } = useCanvas();
+  const U = unit(W, H);
   const { theme } = useLook();
   const local = useLocal(start);
   const { fps } = useVideoConfig();
@@ -108,7 +113,7 @@ export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
       {[{ x: m1, label: "10 JAN", k: land1 }, { x: m2, label: "8 APR", k: land2 }].map((m, i) => (
         <g key={i} opacity={Math.min(1, m.k * 2)} transform={`translate(0 ${-26 * (1 - m.k)})`}>
           <line x1={m.x} y1={yTop - 40} x2={m.x} y2={yBot - 84} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
-          <rect x={Math.min(Math.max(m.x - 88, 14), W - 190)} y={yTop - 152} width={176} height={74} rx={6} fill={rgba("#0C1319", 0.95)}
+          <rect x={Math.min(Math.max(m.x - 88 * U, 14), W - 190 * U)} y={yTop - 152} width={176 * U} height={74 * U} rx={6} fill={rgba("#0C1319", 0.95)}
             stroke={rgba(theme.cream, 0.55)} strokeWidth={3} />
           <text x={Math.min(Math.max(m.x, 102), W - 102)} y={yTop - 100} textAnchor="middle" fontFamily="CapXBold" fontSize={38}
             fill={rgba(theme.cream, 0.98)}>{m.label}</text>
@@ -123,6 +128,7 @@ const L_pop = () => ({ damping: 14, mass: 0.6, stiffness: 170 });
 /* ---------- beat 8: the corner alone, redrawn once, slowly ---------- */
 export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
   const { W, H } = useCanvas();
+  const U = unit(W, H);
   const { theme } = useLook();
   const local = useLocal(start);
 
@@ -137,7 +143,7 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
-      <g transform="translate(540 880) scale(1.3) translate(-540 -880)">
+      <g transform={`translate(${W / 2} ${H * 0.458}) scale(${1.3 * U}) translate(${-W / 2} ${-H * 0.458})`}>
       {/* the rest of the window, faint, so the corner is a corner and not a hook */}
       <g opacity={0.35 * ghost} stroke={rgba(theme.cream, 0.5)} strokeWidth={4} fill="none">
         <line x1={cx} y1={wy1} x2={wx1 - 120} y2={wy1} />
@@ -173,6 +179,7 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
 /* ---------- beat 9: a gauge and a cycle counter, flat on the ground plane ---------- */
 export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
   const { W, H } = useCanvas();
+  const U = unit(W, H);
   const { theme } = useLook();
   const local = useLocal(start);
   const { fps } = useVideoConfig();
@@ -228,7 +235,7 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
         ))}
       </g>
     </svg>
-    <Label x={gx - 250} y={gy - gr - 56} size={30} opacity={0.85}>WORKING PRESSURE</Label>
+    <Label x={gx - 250 * U} y={gy - gr - 56 * U} size={30 * U} opacity={0.85}>WORKING PRESSURE</Label>
     </>
   );
 };
@@ -236,6 +243,7 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
 /* ---------- beats 10 and 11: the altitude strip ---------- */
 export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boolean }> = ({ start, thin = false, stageNum = true }) => {
   const { W, H } = useCanvas();
+  const U = unit(W, H);
   const { theme } = useLook();
   const local = useLocal(start);
 
@@ -284,10 +292,10 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 
       {/* the mark at 35,000 */}
       <g opacity={interpolate(climb, [0.1, 0.35], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
-        <line x1={sx - 44} y1={yFor(35000)} x2={sx + 900} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
+        <line x1={sx - 44} y1={yFor(35000)} x2={sx + 900 * U} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
         {stageNum ? (
           <>
-            <text x={sx + 366} y={yFor(35000) - 20} fontFamily="NumAnton" fontSize={54} fill={rgba(theme.cream, 0.95)}>35,000<tspan fontFamily="CapBold" fontSize={22} letterSpacing="0.3em" fill={rgba(theme.hero, 0.9)} dx={14} dy={-2}>FEET</tspan></text>
+            <text x={sx + 366 * U} y={yFor(35000) - 20 * U} fontFamily="NumAnton" fontSize={54 * U} fill={rgba(theme.cream, 0.95)}>35,000<tspan fontFamily="CapBold" fontSize={22} letterSpacing="0.3em" fill={rgba(theme.hero, 0.9)} dx={14} dy={-2}>FEET</tspan></text>
           </>
         ) : null}
       </g>
@@ -295,17 +303,17 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
       {/* the clock, thirty seconds */}
       {thin ? (
         <g transform={`translate(${W * 0.667} ${H * 0.365})`}>
-          <circle r={180} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
-          <circle r={162} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
+          <circle r={180 * U} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
+          <circle r={162 * U} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
           {Array.from({ length: 12 }, (_, i) => {
             const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            return <line key={i} x1={Math.cos(a) * 136} y1={Math.sin(a) * 136} x2={Math.cos(a) * 152} y2={Math.sin(a) * 152}
+            return <line key={i} x1={Math.cos(a) * 136 * U} y1={Math.sin(a) * 136 * U} x2={Math.cos(a) * 152 * U} y2={Math.sin(a) * 152 * U}
               stroke={rgba(theme.cream, 0.45)} strokeWidth={3} />;
           })}
-          <line x1={0} y1={0} x2={Math.cos(clock * Math.PI * 2 - Math.PI / 2) * 124} y2={Math.sin(clock * Math.PI * 2 - Math.PI / 2) * 124}
+          <line x1={0} y1={0} x2={Math.cos(clock * Math.PI * 2 - Math.PI / 2) * 124 * U} y2={Math.sin(clock * Math.PI * 2 - Math.PI / 2) * 124 * U}
             stroke={rgba(theme.hero, 0.95)} strokeWidth={9} strokeLinecap="round" />
-          <circle r={13} fill={rgba(theme.cream, 0.9)} />
-          {stageNum ? <text y={150} textAnchor="middle" fontFamily="NumAnton" fontSize={54} fill={rgba(theme.cream, 0.92)}>{secs} s</text> : null}
+          <circle r={13 * U} fill={rgba(theme.cream, 0.9)} />
+          {stageNum ? <text y={150 * U} textAnchor="middle" fontFamily="NumAnton" fontSize={54 * U} fill={rgba(theme.cream, 0.92)}>{secs} s</text> : null}
         </g>
       ) : null}
     </svg>
@@ -320,6 +328,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
    between sea level and that mark, so the bracket between them is the gold object. */
 export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
   const { W, H } = useCanvas();
+  const U = unit(W, H);
   const { theme } = useLook();
   const local = useLocal(start);
 
@@ -355,7 +364,7 @@ export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
 
       {/* the distance between them, drawn as the object the eye should land on */}
       <g opacity={bracket}>
-        <line x1={sx + 150} y1={yTop} x2={sx + 150} y2={ySea} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
+        <line x1={sx + 150 * U} y1={yTop} x2={sx + 150 * U} y2={ySea} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
         <line x1={sx + 130} y1={yTop} x2={sx + 178} y2={yTop} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
         <line x1={sx + 126} y1={ySea} x2={sx + 174} y2={ySea} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
       </g>

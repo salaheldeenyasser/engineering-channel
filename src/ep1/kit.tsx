@@ -4,6 +4,7 @@ import {
   useCurrentFrame, useVideoConfig, Easing,
 } from "remotion";
 import { useLook } from "../theme";
+import { unit } from "./geom";
 import type { Beat } from "./beats";
 
 // The canvas is the composition's own frame, not a constant. Every scene lays itself
@@ -130,7 +131,7 @@ export const Ground: React.FC = () => {
             <feGaussianBlur stdDeviation="34" />
           </filter>
         </defs>
-        <ellipse cx={540 - 300} cy={hz + 210} rx={W * 0.5} ry={90}
+        <ellipse cx={W / 2 - 300 * unit(W, H)} cy={hz + 210 * unit(W, H)} rx={W * 0.5} ry={90 * unit(W, H)}
           fill={rgba(st.groundFrom ?? theme.cool, 0.5)} filter="url(#gBlur)" />
         {streaks.map((k, i) => (
           <rect key={i} x={k.x - k.w / 2} y={k.y} width={k.w} height={2} rx={1}
@@ -174,7 +175,7 @@ export const Band: React.FC<{ blades?: boolean }> = ({ blades: showBlades = true
           <path key={i} d={`M${b.x} ${H} Q${b.x + b.sway * 0.4} ${H - b.tall * 0.6} ${b.x + b.sway} ${H - b.tall}`}
             stroke={rgba(theme.base, 0.92)} strokeWidth={b.w} fill="none" strokeLinecap="round" opacity={0.85} />
         ))}
-        <rect x={0} y={H - 40} width={W} height={40} fill={theme.base} />
+        <rect x={0} y={H - 40 * unit(W, H)} width={W} height={40 * unit(W, H)} fill={theme.base} />
       </svg>
     </AbsoluteFill>
   );
@@ -253,7 +254,7 @@ export const ValueLayer: React.FC<{ pattern: string }> = ({ pattern }) => {
 /* ---------------- captions: unchanged engine, card-driven ---------------- */
 
 export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
-  const { W } = useCanvas();
+  const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -343,7 +344,7 @@ export const Captions: React.FC<{ beat: Beat }> = ({ beat }) => {
       display: "flex", flexDirection: "column", alignItems: "center", padding: `0 ${L.type.captionPad}px`,
     }}>
       <div style={{
-        position: "absolute", top: "50%", left: "50%", width: 980, height: 420,
+        position: "absolute", top: "50%", left: "50%", width: 980 * unit(W, H), height: 420 * unit(W, H),
         transform: "translate(-50%,-50%)", filter: `blur(${L.dof.glowBlur}px)`,
         background: "radial-gradient(ellipse at 50% 50%, rgba(8,5,3,0.88) 0%, rgba(8,5,3,0.66) 46%, rgba(8,5,3,0) 74%)",
       }} />

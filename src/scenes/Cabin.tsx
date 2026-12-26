@@ -167,7 +167,7 @@ const Staging: React.FC<{ phase: "sky" | "ground" | "band" }> = ({ phase }) => {
           {/* moonlight lying on the ground, so a shadow has something to fall on */}
           <ellipse cx={CX + 40} cy={hz + 90} rx={W * 0.72} ry={120}
             fill={rgba((theme as any).moon3 ?? theme.cream, 0.16)} filter="url(#groundBlur)" />
-          <ellipse cx={CX - 300} cy={hz + 210} rx={W * 0.5} ry={90}
+          <ellipse cx={CX - 300 * unit(W, H)} cy={hz + 210 * unit(W, H)} rx={W * 0.5} ry={90 * unit(W, H)}
             fill={rgba((theme as any).groundFrom ?? theme.cool, 0.5)} filter="url(#groundBlur)" />
           {/* the cabin's shadow thrown back into the ground */}
           <g filter="url(#groundBlur)" opacity={(st as any).shadowOpacity}>
@@ -213,7 +213,7 @@ const Staging: React.FC<{ phase: "sky" | "ground" | "band" }> = ({ phase }) => {
           <path key={i} d={`M${b.x} ${H} Q${b.x + b.sway * 0.4} ${H - b.tall * 0.6} ${b.x + b.sway} ${H - b.tall}`}
             stroke={theme.base} strokeWidth={b.w} fill="none" strokeLinecap="round" opacity={0.98} />
         ))}
-        <rect x={0} y={H - 40} width={W} height={40} fill={theme.base} />
+        <rect x={0} y={H - 40 * unit(W, H)} width={W} height={40 * unit(W, H)} fill={theme.base} />
       </svg>
     </AbsoluteFill>
   );
@@ -243,7 +243,7 @@ const Captions: React.FC = () => {
       display: "flex", flexDirection: "column", alignItems: "center", padding: `0 ${L.type.captionPad}px`,
     }}>
       <div style={{
-        position: "absolute", top: "50%", left: "50%", width: 980, height: 380,
+        position: "absolute", top: "50%", left: "50%", width: 980 * unit(W, H), height: 380 * unit(W, H),
         transform: "translate(-50%,-50%)", filter: `blur(${L.dof.glowBlur}px)`,
         background: "radial-gradient(ellipse at 50% 50%, rgba(8,5,3,0.88) 0%, rgba(8,5,3,0.66) 46%, rgba(8,5,3,0) 74%)",
       }} />
@@ -360,9 +360,9 @@ export const Cabin: React.FC = () => {
 
       {/* ---- layer 2: haze, far, blurred, parallax ---- */}
       <AbsoluteFill style={{ filter: `blur(${L.dof.hazeBlur}px)`, opacity: L.dof.hazeOpacity, transform: `translate(${hazeX}px, ${hazeY}px)` }}>
-        <div style={{ position: "absolute", left: 60, top: 260, width: 760, height: 300, borderRadius: "50%", background: rgba(theme.hero, 0.10) }} />
+        <div style={{ position: "absolute", left: 60 * unit(W, H), top: 260 * unit(W, H), width: 760 * unit(W, H), height: 300 * unit(W, H), borderRadius: "50%", background: rgba(theme.hero, 0.10) }} />
         <div style={{ position: "absolute", left: 240, top: 560, width: 620, height: 240, borderRadius: "50%", background: rgba(theme.cool, 0.30) }} />
-        <div style={{ position: "absolute", left: -40, top: 900, width: 900, height: 380, borderRadius: "50%", background: rgba(theme.hero, 0.07) }} />
+        <div style={{ position: "absolute", left: -40 * unit(W, H), top: 900 * unit(W, H), width: 900 * unit(W, H), height: 380 * unit(W, H), borderRadius: "50%", background: rgba(theme.hero, 0.07) }} />
       </AbsoluteFill>
 
       <Staging phase="sky" />

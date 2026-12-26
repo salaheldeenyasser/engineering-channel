@@ -20,9 +20,10 @@ export const Section: React.FC<{
   tilt?: number;
   airTint?: number;     // 0..1 gold wash inside the cabin
   counterPop?: number;
-}> = ({ p, gap = 0, arrows = 0, valve = 0, cx = 540, cy = 840, scale = 1, tilt = 0, airTint = 0 }) => {
+}> = ({ p, gap = 0, arrows = 0, valve = 0, cx, cy, scale = 1, tilt = 0, airTint = 0 }) => {
   const { W, H } = useCanvas();
   const { theme, L } = useLook();
+  const cX = cx ?? W / 2, cY = cy ?? H * 0.44;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
@@ -61,13 +62,13 @@ export const Section: React.FC<{
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <defs>
-        <radialGradient id="innerG1" cx="50%" cy="34%" r="78%">
+        <radialGradient id="innerG1" cX="50%" cY="34%" r="78%">
           <stop offset="0%" stopColor="#2A3138" />
           <stop offset="55%" stopColor="#191F25" />
           <stop offset="100%" stopColor="#0B0E12" />
         </radialGradient>
         <clipPath id="cabinClip1">
-          <circle cx={0} cy={0} r={R - 22} />
+          <circle cX={0} cY={0} r={R - 22} />
         </clipPath>
         <filter id="softShadow1" x="-40%" y="-40%" width="180%" height="180%">
           <feGaussianBlur stdDeviation="26" />
@@ -80,11 +81,11 @@ export const Section: React.FC<{
         </filter>
       </defs>
 
-      <g transform={`translate(${cx} ${cy}) rotate(${tilt}) scale(${scale})`} opacity={intro}>
-        <ellipse cx={0} cy={R0 + 190} rx={R0 * 1.18} ry={54} fill="rgba(4,6,9,0.78)" filter="url(#softShadow1)" />
+      <g transform={`translate(${cX} ${cY}) rotate(${tilt}) scale(${scale})`} opacity={intro}>
+        <ellipse cX={0} cY={R0 + 190} rx={R0 * 1.18} ry={54} fill="rgba(4,6,9,0.78)" filter="url(#softShadow1)" />
 
         {/* the cut face */}
-        <circle cx={0} cy={0} r={R} fill="url(#innerG1)" />
+        <circle cX={0} cY={0} r={R} fill="url(#innerG1)" />
 
         <g clipPath="url(#cabinClip1)">
           {/* side walls: a box inside a circle, not a tunnel */}
@@ -95,7 +96,7 @@ export const Section: React.FC<{
           ))}
 
           {/* back wall with panel seams and the door set into it */}
-          <circle cx={0} cy={-R * 0.02} r={R * 0.47} fill={rgba(theme.base, 0.55)}
+          <circle cX={0} cY={-R * 0.02} r={R * 0.47} fill={rgba(theme.base, 0.55)}
             stroke={rgba(metalLo, 0.35)} strokeWidth={3} />
           <line x1={-R * 0.47} y1={-R * 0.02} x2={R * 0.47} y2={-R * 0.02}
             stroke={rgba(metalLo, 0.22)} strokeWidth={2} />
@@ -107,7 +108,7 @@ export const Section: React.FC<{
               fill={rgba(metalLo, 0.55)} stroke={rgba(theme.base, 0.75)} strokeWidth={3} />
             <rect x={-R * 0.115} y={-R * 0.415} width={R * 0.23} height={R * 0.47} rx={R * 0.015}
               fill="none" stroke={rgba(theme.base, 0.45)} strokeWidth={2} />
-            <ellipse cx={0} cy={-R * 0.33} rx={R * 0.045} ry={R * 0.055}
+            <ellipse cX={0} cY={-R * 0.33} rx={R * 0.045} ry={R * 0.055}
               fill={rgba(moon3, 0.55)} stroke={rgba(theme.base, 0.7)} strokeWidth={2.5} />
             <rect x={R * 0.055} y={-R * 0.12} width={R * 0.028} height={R * 0.14} rx={R * 0.014}
               fill={rgba(metalHi, 0.55)} />
@@ -129,7 +130,7 @@ export const Section: React.FC<{
                 <g key={`iw${i}${s}`}>
                   <rect x={wx - w / 2 - 5} y={wy - h / 2 - 5} width={w + 10} height={h + 10} rx={w * 0.34}
                     fill={rgba(metalHi, 0.30)} stroke={rgba(theme.base, 0.5)} strokeWidth={2} />
-                  <ellipse cx={wx} cy={wy} rx={w / 2} ry={h / 2}
+                  <ellipse cX={wx} cY={wy} rx={w / 2} ry={h / 2}
                     fill={rgba(moon3, 0.8 - i * 0.16)} stroke={rgba(theme.base, 0.6)} strokeWidth={2} />
                 </g>
               );
@@ -146,7 +147,7 @@ export const Section: React.FC<{
 
           {/* contact shadows, then seats on bases */}
           {ROWS.map((row, i) => (
-            <ellipse key={`sh${i}`} cx={0} cy={row.y + row.h * 0.86} rx={R * 0.66 * row.s} ry={row.h * 0.16}
+            <ellipse key={`sh${i}`} cX={0} cY={row.y + row.h * 0.86} rx={R * 0.66 * row.s} ry={row.h * 0.16}
               fill="rgba(3,4,6,0.55)" filter="url(#innerShade1)" />
           ))}
           {SEATS.map((s, i) => (
@@ -165,13 +166,13 @@ export const Section: React.FC<{
           {/* air entering the cabin: a warm wash from the crown */}
           {valve > 0.01 ? (
             <>
-              <ellipse cx={0} cy={-R * 0.30} rx={R * 0.42} ry={R * 0.34}
+              <ellipse cX={0} cY={-R * 0.30} rx={R * 0.42} ry={R * 0.34}
                 fill={rgba(theme.hero, 0.16 * valve)} filter="url(#airBlur1)" />
               {Array.from({ length: 26 }, (_, i) => {
                 const k = (i * 37) % 100;
                 const dx = (k / 100 - 0.5) * R * 1.1;
                 const dy = -R * 0.42 + ((sec * 120 + k * 9) % (R * 0.8));
-                return <circle key={`a${i}`} cx={dx} cy={dy} r={2 + (k % 3)}
+                return <circle key={`a${i}`} cX={dx} cY={dy} r={2 + (k % 3)}
                   fill={rgba(theme.hero, 0.30 * valve * (1 - dy / (R * 0.4)))} />;
               })}
             </>
@@ -183,10 +184,10 @@ export const Section: React.FC<{
         </g>
 
         {/* the cut edge */}
-        <circle cx={0} cy={0} r={R - 7} fill="none" stroke={theme.skin.edge} strokeWidth={14} opacity={0.97} />
-        <circle cx={0} cy={0} r={R - 1} fill="none" stroke={rgba(metalLo, 0.75)} strokeWidth={3} />
+        <circle cX={0} cY={0} r={R - 7} fill="none" stroke={theme.skin.edge} strokeWidth={14} opacity={0.97} />
+        <circle cX={0} cY={0} r={R - 1} fill="none" stroke={rgba(metalLo, 0.75)} strokeWidth={3} />
         {STRINGERS.map((s, i) => (
-          <circle key={`st${i}`} cx={s.x} cy={s.y} r={2.4} fill={rgba(metalHi, 0.22)} />
+          <circle key={`st${i}`} cX={s.x} cY={s.y} r={2.4} fill={rgba(metalHi, 0.22)} />
         ))}
 
         {/* measurement annotation: reference circle, live skin edge, headless ticks */}
@@ -194,9 +195,9 @@ export const Section: React.FC<{
           <g opacity={gap}>
             <path d={`M${-RS} 0 a${RS} ${RS} 0 1 0 ${RS * 2} 0 a${RS} ${RS} 0 1 0 ${-RS * 2} 0 M${-R} 0 a${R} ${R} 0 1 1 ${R * 2} 0 a${R} ${R} 0 1 1 ${-R * 2} 0`}
               fill={rgba(theme.hero, 0.20 * p)} fillRule="evenodd" />
-            <circle cx={0} cy={0} r={RS} fill="none" stroke={rgba(theme.cream, 0.92)} strokeWidth={3}
+            <circle cX={0} cY={0} r={RS} fill="none" stroke={rgba(theme.cream, 0.92)} strokeWidth={3}
               strokeDasharray="9 11" strokeDashoffset={-sec * 7} />
-            <circle cx={0} cy={0} r={R - 4} fill="none" stroke={rgba(theme.cream, 0.88)} strokeWidth={3}
+            <circle cX={0} cY={0} r={R - 4} fill="none" stroke={rgba(theme.cream, 0.88)} strokeWidth={3}
               strokeDasharray="9 11" strokeDashoffset={-sec * 7} />
             {p > 0.02 ? MEAS.map((m, i) => (
               <line key={`m${i}`} x1={m.ux * RS} y1={m.uy * RS} x2={m.ux * R} y2={m.uy * R}

@@ -2,6 +2,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
 import { rgba, Label, Num, useCanvas } from "./kit";
+import { unit, windowGeom, cornerGeom, roundRect } from "./geom";
 
 // P4 CLOSE DETAIL — one element fills the frame in the dark. Macro, no vanishing point.
 
@@ -17,25 +18,32 @@ export const DetailWindow: React.FC<{ start: number }> = ({ start }) => {
   const { theme, L } = useLook();
   const local = useLocal(start);
   const { fps } = useVideoConfig();
-  const push = interpolate(local, [0, 3.4], [1.0, 1.035], { extrapolateRight: "clamp" });
+  // The film opens close on the window with the corner in frame, and the camera is
+  // already moving: a steady pull back for the whole beat, with a slight drift, so
+  // no frame of the first three seconds is locked off.
+  const s0 = interpolate(local, [0, 3.42], [1.26, 0.88], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 0, 0.35, 1) });
   const breath = 0.92 + 0.08 * Math.sin(local * 1.7);
-  const settle = spring({ frame: local * fps, fps, config: L.spring.intro });
 
-  const ww = Math.min(W * 0.435, H * 0.62), wh = ww * 1.362, r = ww * 0.36;
+  // the window is 16.6 by 14 inches, so its height and corner radius come from its width
+  const g = windowGeom(W, H, 0.55, 0.62);
+  const ww = g.ww, wh = g.wh, r = g.r;
   const wx = W / 2, wy = H * 0.44;
+  const cornerX = wx - ww / 2, cornerY = wy - wh / 2;      // the window's top-left corner
+  const tx = interpolate(local, [0, 3.42], [W * 0.30, W * 0.335], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const ty = interpolate(local, [0, 3.42], [H * 0.24, H * 0.145], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <defs>
         <linearGradient id="panelG" x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0%" stopColor="#232C33" />
-          <stop offset="52%" stopColor="#161D23" />
-          <stop offset="100%" stopColor="#0A0E12" />
+          <stop offset="0%" stopColor="#2E3941" />
+          <stop offset="52%" stopColor="#1D262D" />
+          <stop offset="100%" stopColor="#0D1218" />
         </linearGradient>
         <linearGradient id="glassG2" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0%" stopColor="#33505F" />
-          <stop offset="46%" stopColor="#1A2F3B" />
-          <stop offset="100%" stopColor="#0B161C" />
+          <stop offset="0%" stopColor="#40606F" />
+          <stop offset="46%" stopColor="#223945" />
+          <stop offset="100%" stopColor="#0E1B22" />
         </linearGradient>
         <radialGradient id="moonOnGlass" cx="30%" cy="24%" r="58%">
           <stop offset="0%" stopColor="rgba(200,214,226,0.55)" />
@@ -53,9 +61,23 @@ export const DetailWindow: React.FC<{ start: number }> = ({ start }) => {
         <filter id="winBlur" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="26" />
         </filter>
+        <filter id="apronBlur2" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="70" />
+        </filter>
+        <linearGradient id="lipG" x1="0" y1="0" x2="0.95" y2="0.85">
+          <stop offset="0%" stopColor="rgba(255,236,200,1)" />
+          <stop offset="22%" stopColor="rgba(255,220,168,0.62)" />
+          <stop offset="62%" stopColor="rgba(255,214,158,0.20)" />
+          <stop offset="100%" stopColor="rgba(255,214,158,0.05)" />
+        </linearGradient>
       </defs>
 
-      <g transform={`translate(540 830) scale(${push * 2.05}) translate(-540 -800)`} opacity={settle}>
+      {/* the apron light the window is lit by, warm from below left */}
+      <ellipse cx={W * 0.22} cy={H * 0.74} rx={W * 0.40} ry={H * 0.30} fill={rgba(theme.hero, 0.26)} filter="url(#apronBlur2)" />
+      <ellipse cx={W * 0.34} cy={H * 0.52} rx={W * 0.30} ry={H * 0.26} fill={rgba("#FFE3BC", 0.10)} filter="url(#apronBlur2)" />
+      <ellipse cx={W * 0.10} cy={H * 0.92} rx={W * 0.22} ry={H * 0.14} fill={rgba("#FFE7C2", 0.16)} filter="url(#apronBlur2)" />
+
+      <g transform={`translate(${tx} ${ty}) scale(${s0}) translate(${-cornerX} ${-cornerY})`} opacity={Math.min(1, local * 9)}>
         {/* the cabin side: skin panel, dark, lit only by the window */}
         <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="url(#panelG)" />
         <ellipse cx={wx} cy={wy} rx={520} ry={620} fill="url(#spillG)" opacity={breath} />
@@ -94,12 +116,14 @@ export const DetailWindow: React.FC<{ start: number }> = ({ start }) => {
           })}
           {/* one specular sweep on the glass */}
           <path d={`M${wx - 200} ${wy + 260} L${wx + 60} ${wy - 280} L${wx + 120} ${wy - 280} L${wx - 140} ${wy + 260} Z`}
-            fill={rgba("#DDEAF2", 0.05)} />
+            fill={rgba("#DDEAF2", 0.09)} />
         </g>
 
-        {/* the inner lip: the frame's edge catching light */}
+        {/* the inner lip: the frame's edge catching the apron light, bright low left */}
+        <rect x={wx - ww / 2 + 4} y={wy - wh / 2 + 4} width={ww - 8} height={wh - 8} rx={r - 4}
+          fill="none" stroke="url(#lipG)" strokeWidth={15} />
         <rect x={wx - ww / 2 + 6} y={wy - wh / 2 + 6} width={ww - 12} height={wh - 12} rx={r - 6}
-          fill="none" stroke={rgba("#B9C6CE", 0.30)} strokeWidth={3} />
+          fill="none" stroke={rgba("#C6D3DB", 0.34)} strokeWidth={3} />
       </g>
     </svg>
   );
@@ -116,107 +140,84 @@ export const DetailRivet: React.FC<{ start: number }> = ({ start }) => {
   const { theme, L } = useLook();
   const local = useLocal(start);
   const { fps } = useVideoConfig();
+  const U = unit(W, H);
 
-  const R = H * ((L as any).layout?.cornerR ?? 0.235);   // 76 mm corner radius at this scale
-  const MM = R / 76;                        // px per mm
-  const holeR = Math.max(7, 2 * MM);        // a 4 mm countersunk rivet hole
+  // The whole window in frame, drawn from the ratio table: 16.6 wide by 14 high,
+  // corner radius 3 in, which is 18 per cent of the width. The corner is the point
+  // of the beat, so it is drawn at its real size rather than rounded up.
+  const g = cornerGeom(W, H);
+  const cx = W * 0.5 - g.ww / 2;            // the window's left edge
+  const cy = H * 0.46 - g.wh / 2;           // the window's top edge
+  const R = g.r, holeR = g.holeR;
+
   const inS = spring({ frame: local * fps, fps, config: L.spring.intro });
   const crack = interpolate(local, [1.4, 2.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const callout = interpolate(local, [0.5, 1.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
-  const push = interpolate(local, [0, 4.8], [1.04, 1.0], { extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
 
-  const cx = W * 0.47, cy = H * ((L as any).layout?.cornerCy ?? 0.345);   // the centre the corner arc turns about
-  const d = (R + 150) * Math.SQRT1_2;       // the hole sits outside the arc, on the diagonal
-  const holeX = cx - d, holeY = cy - d;
-  const ax = cx - R * Math.SQRT1_2, ay = cy - R * Math.SQRT1_2;   // where the crack meets the arc
-
-  // the opening: skin above and left, glass to the right and below, corner rounded
-  // the whole window sits inside the frame: the left edge ends in a rounded bottom
-  // corner and a bottom edge, instead of running off the bottom of the picture
-  const yb = H * 0.80, rb = R * 0.40;
-  const ap = `M${cx} ${cy + R} A${R} ${R} 0 0 1 ${cx + R} ${cy} L${W + 60} ${cy} L${W + 60} ${yb} L${cx + rb} ${yb} A${rb} ${rb} 0 0 1 ${cx} ${yb - rb} Z`;
+  // the arc's centre is inside the window, one radius in from each edge
+  const ccx = cx + R, ccy = cy + R;
+  const amx = ccx - R * Math.SQRT1_2, amy = ccy - R * Math.SQRT1_2;   // midpoint of the corner arc
+  // the countersunk rivet sits in the skin, just outside the corner, and the crack
+  // leaves it for the arc: 4 mm hole at the same scale as the 76 mm radius
+  const holeX = cx - 46 * U, holeY = cy - 46 * U;
 
   return (
     <>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
         <defs>
-          <linearGradient id="skinLit" x1="0%" y1="0%" x2="72%" y2="100%">
+          <linearGradient id="skinLit2" x1="0%" y1="0%" x2="72%" y2="100%">
             <stop offset="0%" stopColor="#6B7883" />
             <stop offset="38%" stopColor="#404C56" />
             <stop offset="100%" stopColor="#161D23" />
           </linearGradient>
-          <radialGradient id="glassG" cx="76%" cy="72%" r="80%">
+          <radialGradient id="glassG3" cx="72%" cy="70%" r="80%">
             <stop offset="0%" stopColor="#101A22" />
             <stop offset="100%" stopColor="#04070A" />
           </radialGradient>
-          <radialGradient id="holeG" cx="38%" cy="32%" r="64%">
+          <radialGradient id="holeG3" cx="38%" cy="32%" r="64%">
             <stop offset="0%" stopColor="#04060A" />
             <stop offset="70%" stopColor="#0A0F13" />
             <stop offset="100%" stopColor="#39434B" />
           </radialGradient>
         </defs>
 
-        <g transform={`translate(${W / 2} ${H / 2}) scale(${push}) translate(${-W / 2} ${-H / 2})`}>
-          {/* the skin */}
-          <rect x={-60} y={-60} width={W + 120} height={H + 120} fill="url(#skinLit)" />
-          {/* grain on the skin so it is a surface, not a flat fill */}
-          {Array.from({ length: 26 }, (_, i) => (
-            <line key={`g${i}`} x1={-60} y1={-60 + i * 46} x2={W + 60} y2={-60 + i * 46}
-              stroke="rgba(255,255,255,0.022)" strokeWidth={2} />
-          ))}
+        {/* the skin the window is cut into */}
+        <rect x={-60} y={-60} width={W + 120} height={H + 120} fill="url(#skinLit2)" />
+        {Array.from({ length: 26 }, (_, i) => (
+          <line key={`g${i}`} x1={-60} y1={-60 + i * 46} x2={W + 60} y2={-60 + i * 46}
+            stroke="rgba(255,255,255,0.022)" strokeWidth={2} />
+        ))}
 
-          {/* the opening, with a soft shadow so it sits behind the skin */}
-          <path d={ap} fill="rgba(0,0,0,0.55)" transform="translate(10 14)" />
-          <path d={ap} fill="url(#glassG)" />
+        {/* the opening: shadow, then glass, then the frame lip */}
+        <path d={roundRect(cx, cy, g.ww, g.wh, R)} fill="rgba(0,0,0,0.55)" transform={`translate(${10 * U} ${14 * U})`} />
+        <path d={roundRect(cx, cy, g.ww, g.wh, R)} fill="url(#glassG3)" />
+        <path d={roundRect(cx, cy, g.ww, g.wh, R)} fill="none" stroke={rgba("#0A0F13", 0.95)} strokeWidth={26 * U} />
+        <path d={roundRect(cx, cy, g.ww, g.wh, R)} fill="none" stroke={rgba("#C6D3DB", 0.75)} strokeWidth={5 * U} />
 
-          {/* the pane inside the opening: its own edge, inset, with a reflection */}
-          <path d={`M${cx + 22} ${cy + R + 22} A${R + 22} ${R + 22} 0 0 1 ${cx + R + 22} ${cy + 22} L${W + 40} ${cy + 22} L${W + 40} ${yb - 22} L${cx + rb + 16} ${yb - 22} A${rb + 16} ${rb + 16} 0 0 1 ${cx + 22} ${yb - rb - 16} Z`}
-            fill="none" stroke={rgba("#8FA3AF", 0.30)} strokeWidth={3} />
-          <path d={`M${cx + 150} ${cy + 60} L${W + 40} ${cy + 60}`} stroke="rgba(190,214,228,0.10)" strokeWidth={16} />
+        {/* the radius, on the corner the film is about */}
+        <g opacity={callout}>
+          <path d={`M${cx} ${cy + R} A${R} ${R} 0 0 1 ${cx + R} ${cy}`}
+            fill="none" stroke={rgba(theme.hero, 0.98)} strokeWidth={7 * U} strokeLinecap="round" />
+          <line x1={ccx} y1={ccy} x2={amx} y2={amy}
+            stroke={rgba(theme.hero, 0.55)} strokeWidth={3 * U} strokeDasharray={`${12 * U} ${10 * U}`} />
+          <circle cx={ccx} cy={ccy} r={11 * U} fill={rgba(theme.hero, 1)} />
+          <circle cx={ccx} cy={ccy} r={22 * U} fill="none" stroke={rgba(theme.hero, 0.55)} strokeWidth={3 * U} />
+        </g>
 
-          {/* the frame lip: the edge of the aperture, dark shoulder then a bright edge */}
-          <path d={ap} fill="none" stroke={rgba("#0A0F13", 0.95)} strokeWidth={30} />
-          <path d={ap} fill="none" stroke={rgba("#9FB2BD", 0.55)} strokeWidth={12} />
-          <path d={ap} fill="none" stroke={rgba("#E6F0F5", 0.85)} strokeWidth={3} />
-
-          {/* rivet rows along both straight runs and around the arc */}
-          {Array.from({ length: 7 }, (_, i) => (
-            <circle key={`v${i}`} cx={cx - 46} cy={cy + R + 70 + i * 92} r={7} fill={rgba("#AEBCC6", 0.34)} />
-          ))}
-          {Array.from({ length: 11 }, (_, i) => (
-            <circle key={`h${i}`} cx={cx + R + 70 + i * 92} cy={cy - 46} r={7} fill={rgba("#AEBCC6", 0.34)} />
-          ))}
-          {Array.from({ length: 7 }, (_, i) => {
-            const a = (180 + (i + 0.5) * 12) * Math.PI / 180;
-            return <circle key={`a${i}`} cx={cx + Math.cos(a) * (R + 46)} cy={cy + Math.sin(a) * (R + 46)} r={7} fill={rgba("#AEBCC6", 0.34)} />;
-          })}
-
-          {/* the radius: one open quarter-arc, tangent to both straight edges, centre marked,
-              and the R 76 mm leader running to that centre */}
-          <g opacity={callout}>
-            <path d={`M${cx} ${cy + R} A${R} ${R} 0 0 1 ${cx + R} ${cy}`}
-              fill="none" stroke={rgba(theme.hero, 0.98)} strokeWidth={7} strokeLinecap="round" />
-            <line x1={cx} y1={cy} x2={cx + R * Math.SQRT1_2} y2={cy + R * Math.SQRT1_2}
-              stroke={rgba(theme.hero, 0.55)} strokeWidth={3} strokeDasharray="12 10" />
-            <circle cx={cx} cy={cy} r={11} fill={rgba(theme.hero, 1)} />
-            <circle cx={cx} cy={cy} r={22} fill="none" stroke={rgba(theme.hero, 0.55)} strokeWidth={3} />
-          </g>
-
-          {/* the countersunk rivet hole, same scale, and the crack leaving it */}
-          <g opacity={inS}>
-            <circle cx={holeX} cy={holeY} r={holeR + 16} fill={rgba("#C7D4DC", 0.10)} />
-            <circle cx={holeX} cy={holeY} r={holeR} fill="url(#holeG)" stroke={rgba("#DEE8EE", 0.75)} strokeWidth={3} />
-            <circle cx={holeX} cy={holeY} r={holeR * 0.55} fill="#03050A" />
-            <path d={`M${holeX} ${holeY} L${holeX + (ax - holeX) * crack} ${holeY + (ay - holeY) * crack}`}
-              stroke={rgba("#F4EFE6", 0.95)} strokeWidth={4} strokeLinecap="round" fill="none" />
-          </g>
+        {/* the rivet hole, and the crack leaving it */}
+        <g opacity={inS}>
+          <circle cx={holeX} cy={holeY} r={holeR + 16 * U} fill={rgba("#C7D4DC", 0.10)} />
+          <circle cx={holeX} cy={holeY} r={holeR} fill="url(#holeG3)" stroke={rgba("#DEE8EE", 0.75)} strokeWidth={3 * U} />
+          <circle cx={holeX} cy={holeY} r={holeR * 0.55} fill="#03050A" />
+          <path d={`M${holeX} ${holeY} L${holeX + (amx - holeX) * crack} ${holeY + (amy - holeY) * crack}`}
+            stroke={rgba("#F4EFE6", 0.95)} strokeWidth={4 * U} strokeLinecap="round" fill="none" />
         </g>
       </svg>
 
-      {/* labels, sized to read at phone size */}
-      <div style={{ position: "absolute", left: Math.max(16, cx - 620), top: cy - 300, width: 340, textAlign: "right", fontFamily: "CapBold", fontSize: 54, letterSpacing: "0.02em", color: rgba(theme.hero, 0.98), opacity: 0.95 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>R 76 mm</div>
-      <div style={{ position: "absolute", left: Math.max(16, cx - 620), top: cy - 236, width: 340, textAlign: "right", fontFamily: "CapBold", fontSize: 34, letterSpacing: "0.10em", color: rgba("#F4EFE6", 0.98), opacity: 0.96 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>CORNER RADIUS</div>
-      <div style={{ position: "absolute", left: holeX - 40, top: holeY - 86, fontFamily: "CapBold", fontSize: 34, letterSpacing: "0.12em", color: rgba("#F4EFE6", 0.98), opacity: 0.98 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>RIVET HOLE 4 mm</div>
+      {/* labels at one scale, clear of the window */}
+      <div style={{ position: "absolute", left: Math.max(16, cx - 660 * U), top: Math.max(16, cy - 154 * U), width: 430 * U, textAlign: "right", fontFamily: "CapBold", fontSize: 54 * U, letterSpacing: "0.02em", color: rgba(theme.hero, 0.98), opacity: 0.95 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>R 76 mm</div>
+      <div style={{ position: "absolute", left: Math.max(16, cx - 660 * U), top: Math.max(16, cy - 92 * U), width: 430 * U, textAlign: "right", fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.10em", color: rgba("#F4EFE6", 0.98), opacity: 0.96 * callout, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>CORNER RADIUS</div>
+      <div style={{ position: "absolute", left: Math.max(16, cx - 660 * U), top: Math.max(16, cy - 216 * U), fontFamily: "CapBold", fontSize: 34 * U, letterSpacing: "0.12em", color: rgba("#F4EFE6", 0.98), opacity: 0.98 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)" }}>RIVET HOLE 4 mm</div>
     </>
   );
 };

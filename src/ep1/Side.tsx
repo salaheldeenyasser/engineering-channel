@@ -42,7 +42,7 @@ export const Comet: React.FC<{
       ) : null}
       {/* the window row */}
       {windows ? WINS.map((x, i) => (
-        <rect key={i} x={x} y={-40} width={17} height={23} rx={8}
+        <rect key={i} x={x} y={-40} width={17} height={14.34} rx={3.07}
           fill={rgba("#DDE9F1", 0.5 + 0.5 * windowGlow)}
           stroke={rgba("#0A0F13", 0.5)} strokeWidth={1.5} />
       )) : null}
@@ -90,7 +90,7 @@ export const SideScale: React.FC<{ start: number }> = ({ start }) => {
 
       {/* the window that started the shot, marked while we are still close to it */}
       <g opacity={interpolate(k, [0, 0.45], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
-        <rect x={ax - 6} y={ay - 6} width={17 * S + 12} height={23 * S + 12} rx={8 * S}
+        <rect x={ax - 6} y={ay - 6} width={17 * S + 12} height={14.34 * S + 12} rx={3.07 * S}
           fill="none" stroke={rgba(theme.hero, 0.95)} strokeWidth={3} />
       </g>
 
