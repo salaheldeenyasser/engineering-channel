@@ -157,7 +157,9 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
-      <g transform={`translate(${W / 2} ${H * 0.458}) scale(${1.3 * U}) translate(${-W / 2} ${-H * 0.458})`}>
+      {/* portrait sits the diagram lower and a little left, and a touch smaller, so the
+          hole keeps clear sky under it before the caption starts at 0.64H */}
+      <g transform={`translate(${W / 2 + (wide ? 0 : -100)} ${H * 0.458 + (wide ? 0 : -H * 0.0335)}) scale(${(wide ? 1.3 : 1.15) * U}) translate(${-W / 2} ${-H * 0.458})`}>
       {/* the rest of the window, faint, so the corner is a corner and not a hook */}
       <g opacity={0.35 * ghost} stroke={rgba(theme.cream, 0.5)} strokeWidth={4} fill="none">
         <line x1={cx} y1={wy1} x2={wx1 - 120} y2={wy1} />
