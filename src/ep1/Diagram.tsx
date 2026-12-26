@@ -302,7 +302,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 
       {/* the clock, thirty seconds */}
       {thin ? (
-        <g transform={`translate(${W > H ? ax(W, H, 0.667) : W * 0.66} ${W > H ? H * 0.365 + 90 * U : H * 0.50})`}>
+        <g transform={`translate(${W > H ? ax(W, H, 0.64) : W * 0.66} ${W > H ? (top + bot) / 2 : H * 0.50})`}>
           <circle r={180 * U} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
           <circle r={162 * U} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
           {Array.from({ length: 12 }, (_, i) => {
