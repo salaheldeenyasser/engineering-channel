@@ -63,16 +63,16 @@ export const Sky: React.FC<{ moon?: boolean; dry?: boolean }> = ({ moon = true, 
         <div style={{
           position: "absolute", left: mx - st.moonR, top: my - st.moonR, width: st.moonR * 2, height: st.moonR * 2,
           borderRadius: "50%",
-          background: `radial-gradient(circle at 42% 38%, ${theme.moonCore ?? theme.cream} 0%, ${theme.moon3 ?? theme.cream} 58%, ${theme.moon1 ?? theme.cool} 100%)`,
-          boxShadow: `0 0 ${st.moonR}px ${rgba(theme.moon3 ?? theme.cream, 0.35)}`,
+          background: `radial-gradient(circle at 36% 32%, #FFF6E6 0%, ${theme.moonCore ?? theme.cream} 26%, ${theme.moon3 ?? theme.cream} 62%, ${theme.moon1 ?? theme.cool} 100%)`,
+          boxShadow: `inset -0.30em -0.22em 1.1em rgba(3,6,12,0.62), inset 0 0 0 2px rgba(255,248,236,0.16), 0 0 ${st.moonR * 1.6}px ${rgba(theme.moonCore ?? theme.cream, 0.42)}`,
         }} />
       ) : null}
       {showMoon && st.cloudBand ? (
         <div style={{ position: "absolute", left: mx - st.moonR * 2.4, top: my - st.moonR * 0.4, width: st.moonR * 4.8, height: st.moonR * 1.2 }}>
           {[
-            { dx: 0.05, dy: 0.46, w: 3.0, h: 0.34, o: 0.62, b: 18 },
-            { dx: 0.55, dy: 0.40, w: 2.2, h: 0.26, o: 0.5, b: 22 },
-            { dx: -0.5, dy: 0.52, w: 2.0, h: 0.24, o: 0.45, b: 20 },
+            { dx: 0.05, dy: 0.46, w: 3.0, h: 0.34, o: 0.30, b: 18 },
+            { dx: 0.55, dy: 0.40, w: 2.2, h: 0.26, o: 0.24, b: 22 },
+            { dx: -0.5, dy: 0.52, w: 2.0, h: 0.24, o: 0.22, b: 20 },
           ].map((c, i) => {
             const drift = st.cloudDrift ? Math.sin(sec * 0.06 + i * 1.7) * st.moonR * 0.10 : 0;
             return (
@@ -130,8 +130,6 @@ export const Ground: React.FC = () => {
             <feGaussianBlur stdDeviation="34" />
           </filter>
         </defs>
-        <ellipse cx={540 + 40} cy={hz + 90} rx={W * 0.72} ry={120}
-          fill={rgba(theme.moon3 ?? theme.cream, 0.09)} filter="url(#gBlur)" />
         <ellipse cx={540 - 300} cy={hz + 210} rx={W * 0.5} ry={90}
           fill={rgba(st.groundFrom ?? theme.cool, 0.5)} filter="url(#gBlur)" />
         {streaks.map((k, i) => (
@@ -158,12 +156,12 @@ export const Band: React.FC<{ blades?: boolean }> = ({ blades: showBlades = true
   const st = L.staging as any;
   if (!st.band) return null;
   const h = st.bandHeight;
-  const blades = Array.from({ length: 64 }, (_, i) => {
-    const x = (i / 63) * W;
+  const blades = Array.from({ length: 34 }, (_, i) => {
     const seed = (i * 53) % 97;
-    const tall = h * (0.35 + (seed / 97) * 0.9);
-    const sway = Math.sin(sec * 0.9 + i * 0.7) * (6 + (seed % 11));
-    return { x, tall, sway, w: 6 + (seed % 7) };
+    const x = ((i + 0.5) / 34) * W + ((seed % 13) - 6) * 9;
+    const tall = h * (0.22 + (seed / 97) * 0.62);
+    const sway = Math.sin(sec * 0.9 + i * 0.7) * (5 + (seed % 9));
+    return { x, tall, sway, w: 5 + (seed % 5) };
   });
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -174,7 +172,7 @@ export const Band: React.FC<{ blades?: boolean }> = ({ blades: showBlades = true
       <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: showBlades ? 1 : 0 }}>
         {blades.map((b, i) => (
           <path key={i} d={`M${b.x} ${H} Q${b.x + b.sway * 0.4} ${H - b.tall * 0.6} ${b.x + b.sway} ${H - b.tall}`}
-            stroke={theme.base} strokeWidth={b.w} fill="none" strokeLinecap="round" opacity={0.98} />
+            stroke={rgba(theme.base, 0.92)} strokeWidth={b.w} fill="none" strokeLinecap="round" opacity={0.85} />
         ))}
         <rect x={0} y={H - 40} width={W} height={40} fill={theme.base} />
       </svg>

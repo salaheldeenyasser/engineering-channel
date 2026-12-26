@@ -131,7 +131,10 @@ export const DetailRivet: React.FC<{ start: number }> = ({ start }) => {
   const ax = cx - R * Math.SQRT1_2, ay = cy - R * Math.SQRT1_2;   // where the crack meets the arc
 
   // the opening: skin above and left, glass to the right and below, corner rounded
-  const ap = `M${cx} ${cy + R} A${R} ${R} 0 0 1 ${cx + R} ${cy} L${W + 60} ${cy} L${W + 60} ${H + 60} L${cx} ${H + 60} Z`;
+  // the whole window sits inside the frame: the left edge ends in a rounded bottom
+  // corner and a bottom edge, instead of running off the bottom of the picture
+  const yb = H * 0.80, rb = R * 0.40;
+  const ap = `M${cx} ${cy + R} A${R} ${R} 0 0 1 ${cx + R} ${cy} L${W + 60} ${cy} L${W + 60} ${yb} L${cx + rb} ${yb} A${rb} ${rb} 0 0 1 ${cx} ${yb - rb} Z`;
 
   return (
     <>
@@ -167,7 +170,7 @@ export const DetailRivet: React.FC<{ start: number }> = ({ start }) => {
           <path d={ap} fill="url(#glassG)" />
 
           {/* the pane inside the opening: its own edge, inset, with a reflection */}
-          <path d={`M${cx + 22} ${cy + R + 22} A${R + 22} ${R + 22} 0 0 1 ${cx + R + 22} ${cy + 22} L${W + 40} ${cy + 22} L${W + 40} ${H + 40} L${cx + 22} ${H + 40} Z`}
+          <path d={`M${cx + 22} ${cy + R + 22} A${R + 22} ${R + 22} 0 0 1 ${cx + R + 22} ${cy + 22} L${W + 40} ${cy + 22} L${W + 40} ${yb - 22} L${cx + rb + 16} ${yb - 22} A${rb + 16} ${rb + 16} 0 0 1 ${cx + 22} ${yb - rb - 16} Z`}
             fill="none" stroke={rgba("#8FA3AF", 0.30)} strokeWidth={3} />
           <path d={`M${cx + 150} ${cy + 60} L${W + 40} ${cy + 60}`} stroke="rgba(190,214,228,0.10)" strokeWidth={16} />
 

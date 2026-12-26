@@ -58,28 +58,43 @@ export const SideScale: React.FC<{ start: number }> = ({ start }) => {
   const { fps } = useVideoConfig();
   const local = frame / fps - start;
 
-  // px per aircraft unit: a window 34 units tall starts at 476 px and ends at 37 px
-  const k = interpolate(local, [0.2, 3.5], [0, 1], {
-    extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.45, 0, 0.25, 1),
+  // The zoom out finishes early. Starting on a window and holding there for three
+  // seconds left the frame a dark slab with holes in it; the whole aeroplane, lit,
+  // is on screen from about 1.6 s into the beat, and then it holds with a slow push.
+  const k = interpolate(local, [0.05, 1.6], [0, 1], {
+    extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.2, 1),
   });
-  const S = interpolate(k, [0, 1], [14, 0.95]);
-  const winA = { x: 700, y: -30 };          // the window's top-left corner, aircraft units
-  const cx0 = W * 0.306, cy0 = H * 0.333;               // where that corner sits at the start
-  const cx1 = W * 0.676, cy1 = H * 0.425;               // and at the end, with the aircraft centred
-  const ax = interpolate(k, [0, 1], [cx0, cx1]);
-  const ay = interpolate(k, [0, 1], [cy0, cy1]);
+  const hold = interpolate(local, [1.6, 4.3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const S = interpolate(k, [0, 1], [7, 0.80]) * (1 - 0.035 * hold);
+  const winA = { x: 700, y: -30 };                        // the window's top-left corner, aircraft units
+  const ax = interpolate(k, [0, 1], [W * 0.30, W * 0.525]);
+  const ay = interpolate(k, [0, 1], [H * 0.30, H * 0.360]);
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <defs>
+        <filter id="apronBlur" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="46" />
+        </filter>
+      </defs>
+
+      {/* the apron the aircraft stands on: warm light from below, so the skin is lit */}
+      <ellipse cx={ax - 90} cy={H * 0.56} rx={W * 0.46} ry={H * 0.14}
+        fill={rgba(theme.hero, 0.14)} filter="url(#apronBlur)" />
+      <ellipse cx={ax - 30} cy={H * 0.53} rx={W * 0.20} ry={H * 0.06}
+        fill={rgba("#F2E4CA", 0.12)} filter="url(#apronBlur)" />
+
       <g transform={`translate(${ax} ${ay}) scale(${S}) translate(${-winA.x} ${-winA.y})`}>
-        <Comet len={1000} fill={rgba("#3E4952", 0.98)} rim={rgba("#C9D6DE", 0.92)} windowGlow={0.42} />
+        <Comet len={1000} fill={rgba("#414C56", 0.99)} rim={rgba("#E4EFF6", 0.98)} windowGlow={0.62} />
       </g>
-      {/* the window outline itself, held at the corner so the eye keeps its size */}
-      <g opacity={interpolate(k, [0.75, 1], [0, 1], { extrapolateLeft: "clamp" })}>
+
+      {/* the window that started the shot, marked while we are still close to it */}
+      <g opacity={interpolate(k, [0, 0.45], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
         <rect x={ax - 6} y={ay - 6} width={17 * S + 12} height={23 * S + 12} rx={8 * S}
           fill="none" stroke={rgba(theme.hero, 0.95)} strokeWidth={3} />
       </g>
-      <Label x={W * 0.059} y={H * 0.88} size={26} opacity={0.5}>FUSELAGE  28 m</Label>
+
+      <Label x={W * 0.059} y={H * 0.86} size={26} opacity={0.55}>FUSELAGE  28 m</Label>
     </svg>
   );
 };

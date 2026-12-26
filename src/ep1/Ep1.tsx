@@ -226,7 +226,7 @@ export const Ep1: React.FC = () => {
       </AbsoluteFill>
 
       <ValueLayer pattern={beat.pattern} />
-      <Band blades={wide} />
+      <Band blades={wide && beat.scene !== "scale"} />
       <Grade />
 
       {beat.counter !== undefined ? (
