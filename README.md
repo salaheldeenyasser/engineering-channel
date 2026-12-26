@@ -16,7 +16,7 @@ landscape one.
 - `public/` — the narration master (`ep1_min.wav`, 60.5 s), the music bed
   (`beat.wav`) and the three fonts. These are source, not output, and are tracked.
 - `docs/` — the shot list for the full episode, and the script and style card.
-- `out/ep1_landscape.srt` — the subtitle track for the landscape cut (133 cues).
+- `subtitles/ep1_landscape.srt` — the subtitle track for the landscape cut (133 cues).
 
 ## Compositions
 
@@ -54,5 +54,5 @@ The picture and the narration are muxed at the end:
     ffmpeg -f concat -safe 0 -i list.txt -i public/ep1_min.wav \
       -c:v copy -c:a aac -b:a 192k -shortest out/ep1_landscape.mp4
 
-`out/ep1_landscape.srt` is generated from the same timeline as the picture
+`subtitles/ep1_landscape.srt` is generated from the same timeline as the picture
 (`/workspace/ep1/timeline.json`), so cue text and timing match the narration.
