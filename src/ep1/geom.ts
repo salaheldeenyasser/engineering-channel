@@ -50,3 +50,21 @@ export const roundRect = (x: number, y: number, w: number, h: number, r: number)
   `L${x + w} ${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} ` +
   `L${x + r} ${y + h} A${r} ${r} 0 0 1 ${x} ${y + h - r} ` +
   `L${x} ${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z`;
+
+// the gauge and its cycle counter are one instrument, so they are placed as a group:
+// in landscape the pair is centred as a unit, in portrait the gauge keeps its anchor
+// and the counter sits beside it.
+export const gaugeGeom = (W: number, H: number) => {
+  const U = unit(W, H);
+  const r = H * 0.24;
+  const counterW = 300 * U, gap = 70 * U;
+  if (W > H) {
+    const total = 2 * r + gap + counterW;
+    const left = W / 2 - total / 2;
+    return { cx: left + r, cy: H * 0.34, r, counterLeft: left + 2 * r + gap };
+  }
+  // portrait: the gauge is sized from the width so it cannot run off the left edge,
+  // and it is centred on the frame with the counter in the corner above it.
+  const rp = W * 0.36;
+  return { cx: W / 2, cy: H * 0.34, r: rp, counterLeft: ax(W, H, 0.20) + H * 0.21 + 56 };
+};

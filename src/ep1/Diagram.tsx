@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { useLook } from "../theme";
-import { unit, ax, windowGeom, cornerGeom, roundRect } from "./geom";
+import { unit, ax, windowGeom, cornerGeom, gaugeGeom, roundRect } from "./geom";
 import { rgba, Label, Num, Sheet, SheetDefs, useCanvas, drawn } from "./kit";
 import { Comet } from "./Side";
 
@@ -139,7 +139,7 @@ export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
   const ghost = interpolate(local, [1.5, 2.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const glow = interpolate(local, [1.6, 2.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  const wx0 = cx, wx1 = 900, wy0 = cy, wy1 = 470;
+  const wx0 = cx, wx1 = cx + r + 70 * U, wy0 = cy, wy1 = 470;
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
@@ -188,7 +188,7 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
   const tick = interpolate(local, [2.45, 2.75], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const pop = spring({ frame: (local - 2.55) * fps, fps, config: L_pop() });
 
-  const gx = ax(W, H, 0.20), gy = H * 0.30, gr = H * 0.21;
+  const { cx: gx, cy: gy, r: gr } = gaugeGeom(W, H);
   const a0 = -220, a1 = 40;                 // sweep of the dial, degrees
   const ang = interpolate(rise, [0, 1], [a0, a0 + 96]);
 
@@ -235,7 +235,7 @@ export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
         ))}
       </g>
     </svg>
-    <Label x={gx - 250 * U} y={gy - gr - 56 * U} size={30 * U} opacity={0.85}>WORKING PRESSURE</Label>
+    <Label x={gx - 215 * U} y={gy - gr - 56 * U} size={30 * U} opacity={0.85}>WORKING PRESSURE</Label>
     </>
   );
 };
@@ -302,7 +302,7 @@ export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boo
 
       {/* the clock, thirty seconds */}
       {thin ? (
-        <g transform={`translate(${ax(W, H, 0.667)} ${H * 0.365})`}>
+        <g transform={`translate(${ax(W, H, 0.667)} ${H * 0.365 + (W > H ? 90 * U : 0)})`}>
           <circle r={180 * U} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
           <circle r={162 * U} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
           {Array.from({ length: 12 }, (_, i) => {

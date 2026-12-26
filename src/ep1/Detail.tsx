@@ -366,12 +366,12 @@ export const DetailSquare: React.FC<{ start: number }> = ({ start }) => {
       </svg>
 
       <div style={{
-        position: "absolute", left: cx - W * 0.23, width: W * 0.46, top: lay.labelTop, textAlign: "center",
+        position: "absolute", left: Math.min(cx - W * 0.23, W - W * 0.46 - 24), width: W * 0.46, top: lay.labelTop, textAlign: "center",
         fontFamily: "CapBold", fontSize: 44, letterSpacing: "0.12em", color: rgba("#F7F2E9", 1),
         opacity: 0.96 * inS, textShadow: "0 6px 18px rgba(0,0,0,0.85)",
       }}>ONE SQUARE INCH</div>
       <div style={{
-        position: "absolute", left: jx - W * 0.24, width: W * 0.48, top: lay.labelTop, textAlign: "center",
+        position: "absolute", left: Math.min(jx - W * 0.24, W - W * 0.48 - 24), width: W * 0.48, top: lay.labelTop, textAlign: "center",
         fontFamily: "CapBold", fontSize: 44, letterSpacing: "0.12em", color: rgba("#F7F2E9", 1),
         opacity: 0.96 * jug, textShadow: "0 6px 18px rgba(0,0,0,0.85)", lineHeight: 1.3,
       }}>{lay.labelLines === 1 ? "ONE GALLON OF WATER" : <>ONE GALLON<br />OF WATER</>}</div>
