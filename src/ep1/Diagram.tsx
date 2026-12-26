@@ -1,0 +1,340 @@
+import React from "react";
+import { interpolate, spring, useCurrentFrame, useVideoConfig, Easing } from "remotion";
+import { useLook } from "../theme";
+import { rgba, Label, Num, Sheet, SheetDefs, W, H, drawn } from "./kit";
+import { Comet } from "./Side";
+
+// P3 DIAGRAM GROUND — flat linework laid on the night ground plane, read from slightly
+// above. One plane, orthographic: no second projection anywhere in these beats.
+
+const useLocal = (start: number) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return frame / fps - start;
+};
+
+/* ---------- beat 1: the window flattens into a rectangle with its corners taken off ---------- */
+export const DiagOutline: React.FC<{ start: number }> = ({ start }) => {
+  const { theme } = useLook();
+  const local = useLocal(start);
+
+  const x0 = 250, x1 = 830, y0 = 470, y1 = 1180, r = 165;
+  const arc = (Math.PI / 2) * r;           // length of each quarter arc
+  const side = (len: number) => len;
+
+  // four corners draw one after another, then the sides close the shape
+  const cornerT = (i: number) => interpolate(local, [0.25 + i * 0.42, 0.25 + i * 0.42 + 0.5], [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+  const sideT = interpolate(local, [2.1, 2.9], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const glass = interpolate(local, [2.9, 3.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  const stroke = rgba(theme.cream, 0.95);
+  const gold = rgba(theme.hero, 0.95);
+
+  const arcs = [
+    `M${x0 + r} ${y0} A${r} ${r} 0 0 0 ${x0} ${y0 + r}`,          // top-left
+    `M${x0} ${y1 - r} A${r} ${r} 0 0 0 ${x0 + r} ${y1}`,          // bottom-left
+    `M${x1 - r} ${y1} A${r} ${r} 0 0 0 ${x1} ${y1 - r}`,          // bottom-right
+    `M${x1} ${y0 + r} A${r} ${r} 0 0 0 ${x1 - r} ${y0}`,          // top-right
+  ];
+
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <SheetDefs />
+      {/* the glass area, shaded, sitting in the plane */}
+      <path d={`M${x0 + r} ${y0} L${x1 - r} ${y0} A${r} ${r} 0 0 1 ${x1} ${y0 + r} L${x1} ${y1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} L${x0 + r} ${y1} A${r} ${r} 0 0 1 ${x0} ${y1 - r} L${x0} ${y0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`}
+        fill={rgba("#16222A", 0.92 * glass)} />
+      <path d={`M${x0 + r} ${y0} L${x1 - r} ${y0} A${r} ${r} 0 0 1 ${x1} ${y0 + r} L${x1} ${y1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} L${x0 + r} ${y1} A${r} ${r} 0 0 1 ${x0} ${y1 - r} L${x0} ${y0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z`}
+        fill="none" stroke={rgba(theme.hero, 0.10 * glass)} strokeWidth={14} />
+
+      {/* corners, one after another */}
+      {arcs.map((d, i) => (
+        <path key={i} d={d} fill="none" stroke={i === 0 ? gold : stroke} strokeWidth={7}
+          strokeLinecap="round" {...drawn(arc, cornerT(i))} />
+      ))}
+      {/* sides */}
+      <g stroke={stroke} strokeWidth={7} strokeLinecap="round" fill="none">
+        <line x1={x0 + r} y1={y0} x2={x1 - r} y2={y0} {...drawn(side(x1 - x0 - 2 * r), sideT)} />
+        <line x1={x1} y1={y0 + r} x2={x1} y2={y1 - r} {...drawn(side(y1 - y0 - 2 * r), sideT)} />
+        <line x1={x1 - r} y1={y1} x2={x0 + r} y2={y1} {...drawn(side(x1 - x0 - 2 * r), sideT)} />
+        <line x1={x0} y1={y1 - r} x2={x0} y2={y0 + r} {...drawn(side(y1 - y0 - 2 * r), sideT)} />
+      </g>
+      <Label x={x0} y={y1 + 40} size={26} opacity={0.45 * glass}>NOT A CIRCLE</Label>
+    </svg>
+  );
+};
+
+/* ---------- beat 6: twelve months, two marks, three months between them ---------- */
+export const DiagCalendar: React.FC<{ start: number }> = ({ start }) => {
+  const { theme } = useLook();
+  const local = useLocal(start);
+  const { fps } = useVideoConfig();
+
+  const bx0 = -30, bx1 = 1180;               // the band fills the width
+  const x0 = 44;                             // the first column starts clear of the edge
+  const yTop = 700, yBot = 1010;
+  const step = 96;
+  const m1 = x0 + step * 0.5;                // 10 January
+  const m2 = x0 + step * 3.5;                // 8 April
+  const land1 = spring({ frame: (local - 0.2) * fps, fps, config: L_pop() });
+  const land2 = spring({ frame: (local - 0.7) * fps, fps, config: L_pop() });
+  const span = interpolate(local, [0.9, 1.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+  const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <SheetDefs />
+      {/* the calendar band: twelve months across the whole frame */}
+      <rect x={bx0} y={yTop} width={bx1 - bx0} height={yBot - yTop} fill={rgba("#131B23", 0.94)} />
+      <line x1={bx0} y1={yTop} x2={bx1} y2={yTop} stroke={rgba(theme.cream, 0.28)} strokeWidth={3} />
+      <line x1={bx0} y1={yBot} x2={bx1} y2={yBot} stroke={rgba(theme.cream, 0.18)} strokeWidth={3} />
+      {Array.from({ length: 13 }, (_, i) => (
+        <line key={i} x1={x0 + step * i} y1={yTop} x2={x0 + step * i} y2={yBot}
+          stroke={rgba(theme.cream, i % 3 === 0 ? 0.30 : 0.12)} strokeWidth={2} />
+      ))}
+      {months.map((m, i) => (
+        <text key={i} x={x0 + step * (i + 0.5)} y={yBot - 74} textAnchor="middle"
+          fontFamily="CapXBold" fontSize={62} fill={rgba(theme.cream, 0.72)}>{m}</text>
+      ))}
+
+      {/* the three months between them, filling the band */}
+      <rect x={m1} y={yTop} width={Math.max(0, (m2 - m1) * span)} height={yBot - yTop} fill={rgba(theme.hero, 0.20)} />
+      <line x1={m1} y1={yTop} x2={m1 + (m2 - m1) * span} y2={yTop} stroke={rgba(theme.hero, 0.85)} strokeWidth={5} />
+      <line x1={m1} y1={yBot} x2={m1 + (m2 - m1) * span} y2={yBot} stroke={rgba(theme.hero, 0.85)} strokeWidth={5} />
+
+      {/* the two marks, landing */}
+      {[{ x: m1, label: "10 JAN", k: land1 }, { x: m2, label: "8 APR", k: land2 }].map((m, i) => (
+        <g key={i} opacity={Math.min(1, m.k * 2)} transform={`translate(0 ${-26 * (1 - m.k)})`}>
+          <line x1={m.x} y1={yTop - 40} x2={m.x} y2={yBot + 40} stroke={rgba(theme.cream, 0.96)} strokeWidth={9} />
+          <rect x={Math.min(Math.max(m.x - 88, 14), W - 190)} y={yTop - 152} width={176} height={74} rx={6} fill={rgba("#0C1319", 0.95)}
+            stroke={rgba(theme.cream, 0.55)} strokeWidth={3} />
+          <text x={Math.min(Math.max(m.x, 102), W - 102)} y={yTop - 100} textAnchor="middle" fontFamily="CapXBold" fontSize={38}
+            fill={rgba(theme.cream, 0.98)}>{m.label}</text>
+        </g>
+      ))}
+    </svg>
+  );
+};
+
+const L_pop = () => ({ damping: 14, mass: 0.6, stiffness: 170 });
+
+/* ---------- beat 8: the corner alone, redrawn once, slowly ---------- */
+export const DiagCorner: React.FC<{ start: number }> = ({ start }) => {
+  const { theme } = useLook();
+  const local = useLocal(start);
+
+  const cx = 300, cy = 1080, r = 280;
+  const runUp = interpolate(local, [0.1, 0.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+  const runR = interpolate(local, [0.3, 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+  const p = interpolate(local, [0.55, 1.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.25, 1) });
+  const ghost = interpolate(local, [1.5, 2.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const glow = interpolate(local, [1.6, 2.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  const wx0 = cx, wx1 = 900, wy0 = cy, wy1 = 470;
+
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <g transform="translate(540 880) scale(1.3) translate(-540 -880)">
+      {/* the rest of the window, faint, so the corner is a corner and not a hook */}
+      <g opacity={0.35 * ghost} stroke={rgba(theme.cream, 0.5)} strokeWidth={4} fill="none">
+        <line x1={cx} y1={wy1} x2={wx1 - 120} y2={wy1} />
+        <line x1={wx1 - 120} y1={wy1} x2={wx1 - 120} y2={wy1 + 150} strokeDasharray="8 12" />
+        <line x1={wx1} y1={cy - 120} x2={wx1} y2={wy1 + 120} />
+        <line x1={wx1 - 60} y1={cy} x2={wx1} y2={cy} strokeDasharray="8 12" />
+      </g>
+
+      {/* the two straight runs into the corner */}
+      <line x1={cx} y1={wy1} x2={cx} y2={cy - r} stroke={rgba(theme.cream, 0.85)} strokeWidth={6} strokeLinecap="round"
+        {...drawn(cy - r - wy1, runUp)} />
+      <line x1={cx + r} y1={cy} x2={wx1} y2={cy} stroke={rgba(theme.cream, 0.85)} strokeWidth={6} strokeLinecap="round"
+        {...drawn(wx1 - cx - r, runR)} />
+
+      {/* the corner itself */}
+      <path d={`M${cx} ${cy - r} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none"
+        stroke={rgba(theme.hero, 0.98)} strokeWidth={9} strokeLinecap="round" {...drawn((Math.PI / 2) * r, p)} />
+
+      <circle cx={cx + r} cy={cy} r={6} fill={rgba(theme.cream, 0.8 * glow)} />
+      <circle cx={cx} cy={cy - r} r={6} fill={rgba(theme.cream, 0.8 * glow)} />
+
+      {/* the same hole and the same crack from the macro beat, so the cause carries over */}
+      <g opacity={ghost}>
+        <circle cx={706} cy={952} r={17} fill="#05070A" stroke={rgba(theme.cream, 0.75)} strokeWidth={3} />
+        <path d={`M690 940 l${-52 * p} ${-46 * p} l${-46 * p} ${-20 * p} l${-34 * p} ${-32 * p}`}
+          fill="none" stroke={rgba(theme.cream, 0.92)} strokeWidth={4} strokeLinecap="round" />
+      </g>
+      </g>
+    </svg>
+  );
+};
+
+/* ---------- beat 9: a gauge and a cycle counter, flat on the ground plane ---------- */
+export const DiagGauge: React.FC<{ start: number }> = ({ start }) => {
+  const { theme } = useLook();
+  const local = useLocal(start);
+  const { fps } = useVideoConfig();
+
+  const rise = interpolate(local, [0.9, 2.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.3, 0.05, 0.2, 1) });
+  const tick = interpolate(local, [2.45, 2.75], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const pop = spring({ frame: (local - 2.55) * fps, fps, config: L_pop() });
+
+  const gx = 540, gy = 780, gr = 320;
+  const a0 = -220, a1 = 40;                 // sweep of the dial, degrees
+  const ang = interpolate(rise, [0, 1], [a0, a0 + 96]);
+
+  return (
+    <>
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <SheetDefs />
+      {/* dial face */}
+      <circle cx={gx} cy={gy} r={gr} fill={rgba("#0D141A", 0.94)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={3} />
+      <circle cx={gx} cy={gy} r={gr - 16} fill="none" stroke={rgba(theme.cream, 0.10)} strokeWidth={2} />
+      {/* scale ticks */}
+      {Array.from({ length: 25 }, (_, i) => {
+        const a = (a0 + ((a1 - a0) * i) / 24) * (Math.PI / 180);
+        const big = i % 6 === 0;
+        return <line key={i}
+          x1={gx + Math.cos(a) * (gr - 26)} y1={gy + Math.sin(a) * (gr - 26)}
+          x2={gx + Math.cos(a) * (gr - (big ? 62 : 42))} y2={gy + Math.sin(a) * (gr - (big ? 62 : 42))}
+          stroke={rgba(theme.cream, big ? 0.7 : 0.35)} strokeWidth={big ? 4 : 2} />;
+      })}
+      {/* the rule line the needle rises to */}
+      <line x1={gx + Math.cos((a0 + 96) * Math.PI / 180) * (gr - 80)} y1={gy + Math.sin((a0 + 96) * Math.PI / 180) * (gr - 80)}
+        x2={gx + Math.cos((a0 + 96) * Math.PI / 180) * (gr - 14)} y2={gy + Math.sin((a0 + 96) * Math.PI / 180) * (gr - 14)}
+        stroke={rgba(theme.hero, 0.95)} strokeWidth={7} />
+      {/* needle */}
+      <g transform={`rotate(${ang} ${gx} ${gy})`}>
+        <line x1={gx - 26} y1={gy} x2={gx + gr - 46} y2={gy} stroke={rgba(theme.cream, 0.96)} strokeWidth={6} strokeLinecap="round" />
+      </g>
+      <circle cx={gx} cy={gy} r={16} fill={rgba(theme.cream, 0.9)} />
+      <circle cx={gx} cy={gy} r={7} fill={rgba(theme.base, 1)} />
+
+      {/* the crack that the counted cycle grows: the same hole and corner from the macro beat */}
+      <g opacity={interpolate(local, [1.4, 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
+        <path d="M96 208 L96 300 A92 92 0 0 0 188 392" fill="none" stroke={rgba(theme.hero, 0.85)} strokeWidth={7} strokeLinecap="round" />
+        <path d="M96 208 L330 208" fill="none" stroke={rgba(theme.cream, 0.45)} strokeWidth={4} />
+        <path d="M188 392 L330 392" fill="none" stroke={rgba(theme.cream, 0.45)} strokeWidth={4} />
+        <circle cx={330} cy={330} r={15} fill="#05070A" stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
+        <path d={`M318 322 l${-44 * tick} ${-34 * tick} l${-38 * tick} ${-16 * tick} l${-30 * tick} ${-26 * tick}`}
+          fill="none" stroke={rgba(theme.cream, 0.92)} strokeWidth={4} strokeLinecap="round" />
+      </g>
+
+      {/* the mechanical counter window: 0001 */}
+      <g transform={`translate(${gx} ${gy + 150})`}>
+        <rect x={-92} y={-34} width={184} height={68} rx={6} fill={rgba("#070B0E", 0.95)}
+          stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={2} />
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <rect x={-80 + i * 41} y={-26} width={36} height={52} rx={3} fill={rgba("#141C22", 1)} />
+            <text x={-62 + i * 41} y={16} textAnchor="middle" fontFamily="NumAnton" fontSize={40}
+              fill={rgba(i === 3 ? theme.hero : theme.cream, i === 3 ? 0.95 : 0.75)}>
+              {i === 3 ? Math.round(tick) : 0}
+            </text>
+          </g>
+        ))}
+      </g>
+      {tick > 0.01 ? (
+        <g opacity={tick}>
+          <circle cx={gx + 300} cy={gy - 190} r={26 * pop} fill="none" stroke={rgba(theme.hero, 0.9)} strokeWidth={4} />
+        </g>
+      ) : null}
+    </svg>
+    <Label x={gx - 250} y={gy - gr - 56} size={30} opacity={0.85}>WORKING PRESSURE</Label>
+    </>
+  );
+};
+
+/* ---------- beats 10 and 11: the altitude strip ---------- */
+export const DiagStrip: React.FC<{ start: number; thin?: boolean; stageNum?: boolean }> = ({ start, thin = false, stageNum = true }) => {
+  const { theme } = useLook();
+  const local = useLocal(start);
+
+  const sx = 132, top = 268, bot = 1180;
+  const climb = interpolate(local, [0.35, thin ? 2.4 : 2.0], [0, 1], {
+    extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.35, 0.05, 0.25, 1),
+  });
+  const yFor = (ft: number) => interpolate(ft, [0, 40000], [bot, top]);
+  const acY = interpolate(climb, [0, 1], [yFor(0), yFor(35000)]);
+  const clock = interpolate(local, [1.2, thin ? 4.2 : 2.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const secs = Math.round(clock * 30);
+
+  const particles = Array.from({ length: 90 }, (_, i) => {
+    const k = (i * 37) % 100;
+    const alt = Math.pow(k / 100, 1.55) * 40000;         // denser low, sparse high
+    const x = 210 + ((i * 61) % 100) / 100 * 780;
+    const y = yFor(alt) + ((i * 17) % 30) - 15;
+    const o = (1 - alt / 40000) * 0.55;
+    return { x, y, r: 1.5 + (k % 4) * 0.7, o, alt };
+  });
+
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      {/* the strip */}
+      <rect x={sx - 3} y={top} width={6} height={bot - top} fill={rgba(theme.cream, 0.35)} />
+      {[0, 10000, 20000, 30000, 40000].map((ft) => (
+        <g key={ft}>
+          <line x1={sx - 26} y1={yFor(ft)} x2={sx + 26} y2={yFor(ft)} stroke={rgba(theme.cream, 0.5)} strokeWidth={2} />
+          <text x={sx - 40} y={yFor(ft) + 10} textAnchor="end" fontFamily="CapBold" fontSize={30}
+            fill={rgba(theme.cream, ft === 0 ? 0.6 : 0.7)}>{ft === 0 ? "0" : `${ft / 1000}k`}</text>
+        </g>
+      ))}
+
+      {/* air particles: dense low, thin high */}
+      {thin ? particles.map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={rgba(theme.cream, p.o * (1 - 0.55 * climb))} />
+      )) : null}
+
+      {/* the aircraft riding the strip, in side elevation, nose right */}
+      <g transform={`translate(${sx + 40} ${acY - 44})`}>
+        <Comet len={330} fill={rgba("#DCE6EC", 0.95)} windows cockpit={false} hi="#FFFFFF" />
+      </g>
+
+      {/* the mark at 35,000 */}
+      <g opacity={interpolate(climb, [0.85, 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
+        <line x1={sx - 44} y1={yFor(35000)} x2={sx + 900} y2={yFor(35000)} stroke={rgba(theme.hero, 0.9)} strokeWidth={3} strokeDasharray="10 10" />
+        {stageNum ? (
+          <>
+            <text x={sx + 366} y={yFor(35000) + 16} fontFamily="NumAnton" fontSize={54} fill={rgba(theme.cream, 0.95)}>35,000</text>
+            <text x={sx + 366} y={yFor(35000) + 56} fontFamily="CapBold" fontSize={22} letterSpacing="0.3em" fill={rgba(theme.hero, 0.85)}>FEET</text>
+          </>
+        ) : null}
+      </g>
+
+      {/* the clock, thirty seconds */}
+      {thin ? (
+        <g transform="translate(720 700)">
+          <circle r={180} fill={rgba("#0D141A", 0.92)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.5)} strokeWidth={4} />
+          <circle r={162} fill="none" stroke={rgba(theme.cream, 0.12)} strokeWidth={2} />
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+            return <line key={i} x1={Math.cos(a) * 136} y1={Math.sin(a) * 136} x2={Math.cos(a) * 152} y2={Math.sin(a) * 152}
+              stroke={rgba(theme.cream, 0.45)} strokeWidth={3} />;
+          })}
+          <line x1={0} y1={0} x2={Math.cos(clock * Math.PI * 2 - Math.PI / 2) * 124} y2={Math.sin(clock * Math.PI * 2 - Math.PI / 2) * 124}
+            stroke={rgba(theme.hero, 0.95)} strokeWidth={9} strokeLinecap="round" />
+          <circle r={13} fill={rgba(theme.cream, 0.9)} />
+          {stageNum ? <text y={150} textAnchor="middle" fontFamily="NumAnton" fontSize={54} fill={rgba(theme.cream, 0.92)}>{secs} s</text> : null}
+        </g>
+      ) : null}
+    </svg>
+  );
+};
+
+/* ---------- beat 13: the section against a mountain profile (P2 wide) ---------- */
+export const DiagMountain: React.FC<{ start: number }> = ({ start }) => {
+  const { theme } = useLook();
+  const local = useLocal(start);
+  const rise = interpolate(local, [0.1, 1.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.33, 1, 0.68, 1) });
+  const base = 1180;
+  const peak = 980;
+
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      {/* the mountain profile, drawn as a silhouette against the night */}
+      <g opacity={rise} transform={`translate(0 ${40 * (1 - rise)})`}>
+        <path d={`M-40 ${base} L60 ${base - 40} L150 ${peak + 190} L250 ${peak + 60} L330 ${peak + 130} L420 ${peak} L520 ${peak + 90} L610 ${peak + 40} L700 ${peak + 150} L800 ${peak + 70} L900 ${base - 30} L1120 ${base} Z`}
+          fill={rgba("#0C1319", 0.98)} stroke={rgba(theme.moon3 ?? theme.cream, 0.28)} strokeWidth={3} />
+      </g>
+      <line x1={0} y1={peak} x2={W} y2={peak} stroke={rgba(theme.hero, 0.5)} strokeWidth={2} strokeDasharray="10 12" opacity={rise} />
+    </svg>
+  );
+};
