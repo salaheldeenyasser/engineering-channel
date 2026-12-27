@@ -249,7 +249,9 @@ export const Ep2: React.FC = () => {
       <Band blades={false} />
       <Grade />
 
-      {beat.counter !== undefined ? (
+      {/* the race beat draws its own count; the docked counter would print a second number
+          on top of it, which is exactly what happened at 27 s */}
+      {beat.counter !== undefined && beat.scene !== "race" ? (
         /* the wide section is taller than the portrait one, so the counter takes the frame's
            top right corner in the wide cut instead of the card's portrait corner */
         <Counter value={beat.counter} label={beat.counter === 1 ? "CYCLE" : "CYCLES"} pop={beat.s + 2.62} show={beat.s + 2.45}

@@ -119,8 +119,8 @@ export const Softer: React.FC<{ start: number }> = ({ start }) => {
       ) : (
         <g opacity={inC} transform={`translate(${W * 0.5 - (wide ? 450 : 280) * U} ${H * (wide ? 0.48 : 0.42)})`}>
           <Comet len={(wide ? 900 : 560) * U} fill={rgba("#DCE6EC", 0.95)} hi="#FFFFFF" />
-          <text x={(wide ? 450 : 280) * U} y={(wide ? -210 : -150) * U} textAnchor="middle" fontFamily="CapBold" fontSize={capP(W, H, wide ? 44 : 30)} letterSpacing="0.26em"
-            fill={rgba(theme.cream, 0.6)}>DE HAVILLAND COMET</text>
+          <text x={(wide ? 450 : 280) * U} y={(wide ? -210 : -150) * U} textAnchor="middle" fontFamily="CapBold" fontSize={capP(W, H, wide ? 48 : 36)} letterSpacing="0.26em"
+            fill={rgba(theme.cream, 0.92)} stroke="rgba(6,10,14,0.8)" strokeWidth={5} paintOrder="stroke" strokeLinejoin="round">DE HAVILLAND COMET</text>
         </g>
       )}
     </svg>
@@ -144,9 +144,11 @@ export const FirstJet: React.FC<{ start: number }> = ({ start }) => {
       {/* the runway band */}
       {/* the runway runs inside the frame in the wide cut; at full width its end dots sat 24 px
           from the left edge, which read as clipped even though nothing was */}
-      <rect x={wide ? W * 0.06 : -40} y={bandY} width={wide ? W * 0.88 : W + 80} height={4} fill={rgba(theme.cream, 0.18)} />
+      {/* the runway runs inside the frame in both cuts: full width put its end dots 14 px from
+          the portrait edge, which reads as clipped at phone size */}
+      <rect x={W * 0.06} y={bandY} width={W * 0.88} height={4} fill={rgba(theme.cream, 0.18)} />
       {Array.from({ length: 14 }, (_, i) => (
-        <circle key={i} cx={(wide ? W * 0.06 : 20) + i * ((wide ? W * 0.88 : W) / 14)} cy={bandY + 2} r={3} fill={rgba("#FFE9B8", 0.6)} />
+        <circle key={i} cx={W * 0.06 + i * ((W * 0.88) / 14)} cy={bandY + 2} r={3} fill={rgba("#FFE9B8", 0.6)} />
       ))}
       <g transform={`translate(${W * (0.18 + (wide ? 0.34 : 0.26) * roll)} ${bandY - 54 * U})`}>
         <Comet len={(wide ? 680 : 480) * U} fill={rgba("#DCE6EC", 0.95)} hi="#FFFFFF" />
@@ -286,7 +288,10 @@ export const Radius: React.FC<{ start: number }> = ({ start }) => {
       <path d={`M${x - S / 2} ${y - S / 2 + rr} L${x - S / 2} ${y + S / 2} L${x + S / 2} ${y + S / 2} L${x + S / 2} ${y - S / 2 + rr}`} fill="none"
         stroke={rgba(theme.cream, 0.35)} strokeWidth={4} />
       <path d={roundRect(x - S / 2, y - S / 2, S, S, rr)} fill="none" stroke={rgba(theme.cream, 0.95)} strokeWidth={7} />
-      <text x={x} y={y + S / 2 - (wide ? 64 : 44) * U} textAnchor="middle" fontFamily="NumAnton" fontSize={capP(W, H, wide ? 88 : 64)} fill={rgba(theme.hero, 0.98)}>
+      {/* the radius read-out was hard to pick up against the outline at phone size: bigger,
+          and stroked dark so it holds its edge on the bright line behind it */}
+      <text x={x} y={y + S / 2 - (wide ? 64 : 44) * U} textAnchor="middle" fontFamily="NumAnton" fontSize={capP(W, H, wide ? 104 : 78)}
+        fill={rgba(theme.hero, 1)} stroke="rgba(6,10,14,0.85)" strokeWidth={wide ? 8 : 6} paintOrder="stroke" strokeLinejoin="round">
         R {Math.round(r)} mm
       </text>
     </svg>
