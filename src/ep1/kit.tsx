@@ -394,7 +394,7 @@ export const NumUnit: React.FC<{
 
 /* ---------------- the docked counter ---------------- */
 
-export const Counter: React.FC<{ value: number; label?: string; pop?: number; show?: number; withGauge?: boolean }> = ({ value, label = "CYCLES", pop = 0, show, withGauge = false }) => {
+export const Counter: React.FC<{ value: number; label?: string; pop?: number; show?: number; withGauge?: boolean; pos?: { top?: number; right?: number } }> = ({ value, label = "CYCLES", pop = 0, show, withGauge = false, pos }) => {
   const { W, H } = useCanvas();
   const { L } = useLook();
   const frame = useCurrentFrame();
@@ -408,11 +408,11 @@ export const Counter: React.FC<{ value: number; label?: string; pop?: number; sh
   return (
     <div style={{
       position: "absolute",
-      ...(beside
+      ...(beside && !pos
         ? { left: gaugeGeom(W, H).counterLeft, top: gaugeGeom(W, H).counterTop, textAlign: "left" as const }
-        : { right: L.type.counterRight, top: L.type.counterTop, textAlign: "right" as const }),
+        : { right: pos?.right ?? L.type.counterRight, top: pos?.top ?? L.type.counterTop, textAlign: "right" as const }),
       opacity: on,
-      transform: `scale(${1 + 0.16 * (1 - p)})`, transformOrigin: beside ? "0% 60%" : "100% 60%",
+      transform: `scale(${1 + 0.16 * (1 - p)})`, transformOrigin: beside && !pos ? "0% 60%" : "100% 60%",
     }}>
       <NumUnit num={value.toLocaleString("en-US")} unit={label} numSize={L.type.counterSize} unitSize={L.type.counterLabelSize} glow={0.28 + 0.5 * p} />
     </div>
@@ -451,7 +451,10 @@ export const Label: React.FC<{
     <div style={{
       position: "absolute", left: align === "center" ? 0 : x, right: align === "center" ? 0 : undefined, top: y, opacity, width: align === "left" ? undefined : undefined,
       fontFamily: L.type.cap, fontSize: sizeP, letterSpacing: `${spacing}em`,
-      color: color ?? rgba("#F4EFE6", 0.75), textShadow: "0 6px 18px rgba(0,0,0,0.8)",
+      /* secondary type used to sit at 0.75 alpha and near the ground's own contrast floor,
+         so it disappeared on a phone. It now reads at the same strength as the primary
+         labels, with a deeper shadow to hold it off the dark ground. */
+      color: color ?? rgba("#F4EFE6", 0.94), textShadow: "0 6px 22px rgba(0,0,0,0.95), 0 0 30px rgba(0,0,0,0.6)",
       whiteSpace: "nowrap", textAlign: align,
     }}>{children}</div>
   );
