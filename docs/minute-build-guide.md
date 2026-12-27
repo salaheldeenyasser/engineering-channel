@@ -61,3 +61,30 @@ python3 tools/measure_margins.py out/m2_portrait.mp4
    rendering the whole minute.
 3. Re-encode a lighter delivery copy only after the master is measured, and say which file is
    the master.
+
+## Loudness and subtitles
+
+The series is delivered at **-14 LUFS integrated with true peak under -1 dBTP**. Measure the
+master, then normalise in two passes (the first pass only measures; the second applies):
+
+```
+ffmpeg -i out/mN_wide.mp4 -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null -
+```
+
+Take `input_i`, `input_tp`, `input_lra`, `input_thresh` and `target_offset` from the JSON and
+run the second pass with them:
+
+```
+ffmpeg -y -i out/mN_wide.mp4 \
+  -af "loudnorm=I=-14:TP=-1:LRA=11:measured_I=<i>:measured_TP=<tp>:measured_LRA=<lra>:measured_thresh=<th>:offset=<off>:linear=false" \
+  -c:v copy -c:a aac -b:a 192k -movflags +faststart out/mN_wide_n.mp4
+```
+
+Re-measure the result and iterate once if the true peak is above -1 dBTP; AAC encoding can
+lift peaks by a few tenths, so aim the filter's TP about half a dB lower than the ceiling.
+Minute 2 needed three passes to settle at -13.93 LUFS / -1.66 dBTP, minute 3 two passes at
+-14.19 LUFS / -1.26 dBTP.
+
+The wide cut carries a subtitle sidecar, `subtitles/epN_landscape.srt`, generated from the same
+narration cards the captions use: one entry per card, times shifted by the minute's offset,
+card text on one line. The portrait cut does not get one; its captions are burned in.
