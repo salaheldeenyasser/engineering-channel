@@ -363,49 +363,57 @@ export const CornerJam: React.FC<{ start: number }> = ({ start }) => {
   const local = useLocal(start);
   const U = unit(W, H);
   const wide = W > H;
-  const px = W * (wide ? 0.28 : 0.24), py = H * (wide ? 0.30 : 0.27);
+  const px = W * (wide ? 0.38 : 0.36), py = H * (wide ? 0.28 : 0.26);
   const r = (wide ? 250 : 215) * U;
-  const pile = interpolate(local, [0.15, 2.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.35, 0.05, 0.3, 1) });
-  const cxC = px + r, cyC = py + r;
-  /* the opening: everything right of the left edge and below the top edge */
-  const win = `M${px} ${H * 1.2} L${px} ${py + r} A${r} ${r} 0 0 1 ${px + r} ${py} L${W * 1.2} ${py} L${W * 1.2} ${H * 1.2} Z`;
-  /* the field: contours about the corner's own centre, crowding as the pile grows */
-  const arcs = Array.from({ length: 9 }, (_, i) => {
-    const d = (30 + i * 52) * U * (1 - 0.5 * pile);
-    const R = r + d;
-    const pts = Array.from({ length: 25 }, (_, k) => {
-      const th = Math.PI + (Math.PI / 2) * (k / 24);
-      return `${(cxC + Math.cos(th) * R).toFixed(1)} ${(cyC + Math.sin(th) * R).toFixed(1)}`;
-    }).join(" ");
-    return { pts, o: Math.max(0.12, 0.8 - i * 0.075) };
+  const pile = interpolate(local, [0.15, 2.3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.35, 0.05, 0.3, 1) });
+  const C = { x: px + r, y: py + r };
+  const onArc = (deg: number) => {
+    const th = (deg * Math.PI) / 180;
+    return { x: C.x + Math.cos(th) * r, y: C.y + Math.sin(th) * r };
+  };
+  /* the field: lines come in off both edges of the frame and end on the corner, packed
+     into the middle of the arc. The crowding is the drawing, not a label. */
+  const N = 11;
+  const lines = Array.from({ length: N }, (_, i) => {
+    const k = i / (N - 1);
+    const fromLeft = i % 2 === 0;
+    const src = fromLeft
+      ? { x: W * 0.02, y: py + r + (H * 0.86 - (py + r)) * k }
+      : { x: px + r + (W * 0.94 - (px + r)) * k, y: H * 0.99 };
+    const tgt = onArc(198 + 44 * k);
+    const c1 = fromLeft ? { x: src.x + (tgt.x - src.x) * 0.55, y: src.y } : { x: src.x, y: src.y - (src.y - tgt.y) * 0.55 };
+    const c2 = fromLeft ? { x: tgt.x - 90 * U, y: tgt.y } : { x: tgt.x, y: tgt.y + 90 * U };
+    return `M${src.x.toFixed(1)} ${src.y.toFixed(1)} C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${tgt.x.toFixed(1)} ${tgt.y.toFixed(1)}`;
   });
+  const win = `M${px} ${H * 1.2} L${px} ${py + r} A${r} ${r} 0 0 1 ${px + r} ${py} L${W * 1.2} ${py} L${W * 1.2} ${H * 1.2} Z`;
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <defs>
-        <radialGradient id="jamSkin" cx="16%" cy="86%" r="98%">
-          <stop offset="0%" stopColor="#4A5661" />
-          <stop offset="48%" stopColor="#1E272E" />
-          <stop offset="100%" stopColor="#070B0F" />
+        <radialGradient id="jamSkin" cx="26%" cy="74%" r="96%">
+          <stop offset="0%" stopColor="#4E5A65" />
+          <stop offset="52%" stopColor="#232C34" />
+          <stop offset="100%" stopColor="#080C10" />
         </radialGradient>
       </defs>
       <rect x={-20} y={-20} width={W + 40} height={H + 40} fill="url(#jamSkin)" />
       {Array.from({ length: 15 }, (_, i) => (
-        <line key={i} x1={-20} y1={-20 + i * 46 * U} x2={W + 20} y2={-20 + i * 46 * U} stroke="rgba(255,255,255,0.018)" strokeWidth={2} />
+        <line key={i} x1={-20} y1={-20 + i * 46 * U} x2={W + 20} y2={-20 + i * 46 * U} stroke="rgba(255,255,255,0.02)" strokeWidth={2} />
       ))}
-      {arcs.map((a, i) => (
-        <polyline key={i} points={a.pts} fill="none" stroke={rgba(theme.hero, a.o * (0.35 + 0.65 * pile))} strokeWidth={3} strokeLinecap="round" />
+      {lines.map((d, i) => (
+        <path key={i} d={d} fill="none" stroke={rgba(theme.cream, 0.30 + 0.34 * pile)} strokeWidth={3} strokeLinecap="round" />
       ))}
       <path d={win} fill="#04070A" />
       <path d={win} fill="none" stroke={rgba("#DCE7EE", 0.9)} strokeWidth={6} />
       {/* the corner itself, gold: this is the point the beat is about */}
-      <path d={`M${px} ${py + r} A${r} ${r} 0 0 1 ${px + r} ${py}`} fill="none" stroke={rgba(theme.hero, 0.95)} strokeWidth={9} strokeLinecap="round" />
+      <path d={`M${px} ${py + r} A${r} ${r} 0 0 1 ${px + r} ${py}`} fill="none" stroke={rgba(theme.hero, 0.95)} strokeWidth={10} strokeLinecap="round" />
       {/* the last of the field, stacked hard against the corner */}
       {Array.from({ length: 8 }, (_, i) => {
-        const d = (i + 1) * 10 * U * pile;
+        const d = (i + 1) * 11 * U * pile;
+        const a0 = onArc(222);
         return (
-          <g key={i} opacity={0.9 * pile}>
-            <line x1={px - d} y1={py + r - 6 * U} x2={px - d} y2={py + r + 52 * U} stroke={rgba("#FFE9B8", 0.7)} strokeWidth={3} strokeLinecap="round" />
-            <line x1={px + r - 6 * U} y1={py - d} x2={px + r + 52 * U} y2={py - d} stroke={rgba("#FFE9B8", 0.7)} strokeWidth={3} strokeLinecap="round" />
+          <g key={i} opacity={0.85 * pile}>
+            <line x1={a0.x - d} y1={a0.y + d * 0.2} x2={a0.x - d - 70 * U} y2={a0.y + d * 0.2 + 70 * U}
+              stroke={rgba("#FFE9B8", 0.7)} strokeWidth={3} strokeLinecap="round" />
           </g>
         );
       })}
