@@ -518,11 +518,11 @@ export const Prove: React.FC<{ start: number }> = ({ start }) => {
   const local = useLocal(start);
   const U = unit(W, H);
   const wide = W > H;
-  const rise = ease(local, 0.05, 0.62, 0, 1, OUT);
-  const cabIn = ease(local, 0.35, 1.0, 0, 1, OUT);
-  const cross = ease(local, 0.72, 1.0, 0, 1, SOFT);
-  const tick = ease(local, 0.9, 1.18, 0, 1, SOFT);
-  const dim = ease(local, 1.02, 1.4, 0, 1, SOFT);
+  const rise = ease(local, 0.05, 0.85, 0, 1, OUT);
+  const cabIn = ease(local, 0.5, 1.3, 0, 1, OUT);
+  const cross = ease(local, 1.9, 2.25, 0, 1, SOFT);
+  const tick = ease(local, 2.6, 2.95, 0, 1, SOFT);
+  const dim = ease(local, 3.0, 3.35, 0, 1, SOFT);
   const w = (wide ? 900 : 760) * U, h = (wide ? 560 : 520) * U;
   const pageY = H * (wide ? 0.42 : 0.345) + (H * (wide ? -0.15 : -0.14)) * rise;
   const R = (wide ? 128 : 108) * U;
@@ -567,6 +567,48 @@ export const Prove: React.FC<{ start: number }> = ({ start }) => {
         <path d={`M${cabX[1] - R * 0.58} ${cabY + R * 0.02} l${R * 0.44} ${R * 0.44} l${R * 0.9} ${-R * 0.92}`}
           fill="none" stroke={rgba(theme.hero, 0.98)} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round"
           strokeDasharray={`${R * 2.4}`} strokeDashoffset={`${R * 2.4 * (1 - tick)}`} />
+      </g>
+    </svg>
+  );
+};
+
+/* ---------- b137: the closing image ----------
+   The window on the night ground, the moon behind it, the reeds in front. The plan asks for
+   nothing to be proved here and nothing to move: the frame holds while the world breathes,
+   which is how the episode ends. */
+export const Close: React.FC<{ start: number }> = ({ start }) => {
+  const { W, H } = useCanvas();
+  const { theme } = useLook();
+  const local = useLocal(start);
+  const U = unit(W, H);
+  const wide = W > H;
+  const ww = (wide ? 520 : 390) * U, wh = ww * RATIO.hOverW, rr = ww * RATIO.rOverW;
+  const cx = W / 2;
+  /* the ground horizon the shell draws for this staging, so the window stands on it */
+  const hz = H * (wide ? 700 / 1080 : 1000 / 1920);
+  const cy = hz + (wide ? 58 : 52) * U - wh / 2;
+  const settle = ease(local, 0.12, 1.0, 0, 1, OUT);
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <SheetDefs />
+      <defs>
+        <radialGradient id="closeRim">
+          <stop offset="0%" stopColor={rgba(theme.moon3, 0.22)} />
+          <stop offset="100%" stopColor={rgba(theme.moon3, 0)} />
+        </radialGradient>
+      </defs>
+      {/* the moonlight the window is standing in front of */}
+      <ellipse cx={cx} cy={cy} rx={ww * 1.5} ry={wh * 1.15} fill="url(#closeRim)" opacity={settle} />
+      {/* the shadow it lays on the ground */}
+      <ellipse cx={cx} cy={hz + (wide ? 62 : 56) * U} rx={ww * 0.66} ry={(wide ? 24 : 20) * U} fill="rgba(2,3,5,0.62)" opacity={settle} />
+      <g opacity={settle}>
+        <path d={roundRect(cx - ww / 2, cy - wh / 2, ww, wh, rr)} fill="rgba(6,8,11,0.94)"
+          stroke={rgba(theme.moon3, 0.5)} strokeWidth={4} />
+        <path d={roundRect(cx - ww / 2 + 11 * U, cy - wh / 2 + 11 * U, ww - 22 * U, wh - 22 * U, rr - 9 * U)}
+          fill={rgba(theme.moon2, 0.13)} />
+        {/* the moon's rim along the top edge, the only bright line in the frame */}
+        <path d={`M${cx - ww / 2 + rr} ${cy - wh / 2} L${cx + ww / 2 - rr} ${cy - wh / 2}`}
+          stroke={rgba(theme.cream, 0.55)} strokeWidth={3} strokeLinecap="round" />
       </g>
     </svg>
   );

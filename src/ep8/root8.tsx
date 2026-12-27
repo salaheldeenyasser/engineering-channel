@@ -16,8 +16,8 @@ import { Ep8 } from "./Ep8";
      const Minute8Wide: React.FC = () => (
        <LookProvider look={lookB4W as unknown as typeof lookA}><Ep8 /></LookProvider>
      );
-     <Composition id="Ep8" component={Minute8} durationInFrames={1800} fps={30} width={1080} height={1920} />
-     <Composition id="Ep8Wide" component={Minute8Wide} durationInFrames={1800} fps={30} width={1920} height={1080} />
+     <Composition id="Ep8" component={Minute8} durationInFrames={1936} fps={30} width={1080} height={1920} />
+     <Composition id="Ep8Wide" component={Minute8Wide} durationInFrames={1936} fps={30} width={1920} height={1080} />
 */
 
 const Minute8: React.FC = () => (
@@ -34,8 +34,8 @@ const Minute8Wide: React.FC = () => (
 
 export const Root8: React.FC = () => (
   <>
-    <Composition id="Ep8" component={Minute8} durationInFrames={1800} fps={30} width={1080} height={1920} />
-    <Composition id="Ep8Wide" component={Minute8Wide} durationInFrames={1800} fps={30} width={1920} height={1080} />
+    <Composition id="Ep8" component={Minute8} durationInFrames={1936} fps={30} width={1080} height={1920} />
+    <Composition id="Ep8Wide" component={Minute8Wide} durationInFrames={1936} fps={30} width={1920} height={1080} />
   </>
 );
 

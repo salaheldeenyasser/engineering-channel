@@ -4,7 +4,7 @@ import { useLook } from "../theme";
 import { BEATS8, END8 } from "./beats8";
 import { Band, Captions, DiagramGround, Fonts, Grade, Ground, Sky, VALUES, ValueLayer, useCanvas, rgba } from "../ep1/kit";
 import { Gauge } from "../ep3/Frames3";
-import { Breath, Claim, Cycles, Inherit, Lesson, Pair, Prove, Rule, Seventy, Square, Trade } from "./Frames8";
+import { Breath, Claim, Close, Cycles, Inherit, Lesson, Pair, Prove, Rule, Seventy, Square, Trade } from "./Frames8";
 
 /* ---------- minute 8 ----------
    Same shell as minutes 1 to 3: the night, the two lights, the ground, the band, the grade
@@ -75,6 +75,8 @@ export const Ep8: React.FC = () => {
         return <Rule start={beat.s} />;
       case "prove":
         return <Prove start={beat.s} />;
+      case "close":
+        return <Close start={beat.s} />;
       default:
         return null;
     }
@@ -83,7 +85,7 @@ export const Ep8: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: v.base, overflow: "hidden" }}>
       <Fonts />
-      <Audio src={staticFile("ep8_min.flac")} />
+      <Audio src={staticFile("ep8b_min.flac")} />
 
       <AbsoluteFill style={{
         background: `

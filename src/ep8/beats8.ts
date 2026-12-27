@@ -1,8 +1,9 @@
-// Minute 8 (episode time 420.00 to 480.00), beats 121-136 of the shot list.
+// Minute 8 (episode time 420.00 to 484.52), beats 121-137 of the shot list.
 //
 // Times are the narration card times from timeline.json, shifted so the minute starts at
 // zero: the audio for this minute is the mix cut at 420 s, so beat 121 opens at 0.83 s
-// exactly as it does in the episode. Beat 136 runs past the minute and is cut at 60.
+// exactly as it does in the episode. The cut runs to 484.52 s, so the episode's closing
+// image (beat 137) is the last beat of the minute and the tail is the episode's own close.
 
 import { Beat, Kind, Page, Pattern, Word } from "../ep1/beats";
 
@@ -53,9 +54,12 @@ export const BEATS8: Beat[] = [
   beat(134, 53.56, 55.98, "P3", "cycles", "a number for how many cycles |its skin can take,", "16,000 cycles"),
   beat(135, 56.54, 58.54, "P5", "rule", "and a rule that says |the *thing*"),
   beat(136, 58.62, 62.14, "P3", "prove", "that proves it safe has to be |a thing that has never |been proved before."),
+  /* the corrected cut is 420.00 to 484.52 s, so the episode's own closing image is inside
+     this minute after all: night wide, the window on the ground, moon behind, reeds in front */
+  beat(137, 62.50, 64.50, "P2", "close", "That is what the corner *bought*."),
 ];
 
-export const END8 = 60.0;
+export const END8 = 64.52;
 
 export const beatAt8 = (sec: number): Beat | undefined =>
   BEATS8.find((b) => sec >= b.s && sec <= b.e);
