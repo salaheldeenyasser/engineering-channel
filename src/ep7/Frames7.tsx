@@ -171,7 +171,7 @@ export const Panes: React.FC<{ start: number; mode: PaneMode }> = ({ start, mode
             <line key={k} x1={innerL + t / 2} y1={holeY} x2={W * 0.755} y2={holeY + k * 46 * U}
               stroke={rgba(theme.cream, 0.55)} strokeWidth={3} strokeDasharray="10 14" />
           ))}
-          <text x={W * 0.755} y={holeY + (wide ? 108 : 96) * U} textAnchor="middle" fontFamily="CapBold" fontSize={capP(W, H, wide ? 30 : 24)}
+          <text x={W * 0.755} y={holeY + (wide ? 108 : 96) * U} textAnchor="middle" fontFamily="CapBold" fontSize={capP(W, H, wide ? 40 : 24)}
             fill={rgba(theme.cream, 0.7)}>NOT INTO THE CABIN</text>
         </g>
       ) : null}
@@ -213,7 +213,7 @@ export const HolePane: React.FC<{ start: number; mode: HoleMode }> = ({ start, m
   const U = unit(W, H);
   const wide = W > H;
   const cx = W / 2, cy = H * (wide ? 0.44 : 0.40);
-  const S = (wide ? 980 : 820) * U;
+  const S = (wide ? 720 : 820) * U;
   const r = (wide ? 20 : 17) * U;
 
   const appear = spring({ frame: Math.max(0, local - 0.25) * 30, fps: 30, config: { damping: 16, mass: 0.6, stiffness: 170 } });
