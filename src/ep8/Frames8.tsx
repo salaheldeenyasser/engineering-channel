@@ -401,9 +401,12 @@ export const Inherit: React.FC<{ start: number }> = ({ start }) => {
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <SheetDefs />
-      <g opacity={1 - out}>
+      {/* the article that is leaving fades where it stood: an unpositioned Comet sits at the
+          svg origin and its fin pokes into the top-left corner, which is what the first render
+          of this beat did */}
+      <g opacity={1 - out} transform={`translate(${W / 2 - (len * 0.86) / 2} ${cy})`}>
         <Comet len={len * 0.86} fill={rgba("#C6D2DA", 0.9)} cockpit={false} />
-        <g transform={`translate(${W / 2 - (len * 0.86) / 2 + len * 0.3} ${cy - len * 0.02})`}>
+        <g transform={`translate(${len * 0.86 * 0.34} ${-len * 0.02})`}>
           <rect x={-44 * U} y={-24 * U} width={88 * U} height={48 * U} rx={6 * U} fill="none" stroke={rgba(theme.hero, 0.9)} strokeWidth={4} />
           <text x={0} y={10 * U} textAnchor="middle" fontFamily="CapBold" fontSize={capP(W, H, wide ? 32 : 24)}
             letterSpacing="0.1em" fill={rgba(theme.hero, 0.95)}>2.0x</text>
