@@ -56,16 +56,24 @@ export const Seabed: React.FC<{ start: number }> = ({ start }) => {
   const local = useLocal(start);
   const U = unit(W, H);
   const wide = W > H;
-  const sweep = interpolate(local, [0.10, 2.00], [-0.5, 0.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
+  /* the sweep moves the pattern, not the frame: the band is the object, so the grid has to
+     stay inside it. At half a band's width the right-hand column ran off the edge of the
+     picture and that was the tightest margin in the minute. */
+  const sweep = interpolate(local, [0.10, 2.00], [-0.16, 0.16], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.4, 0, 0.3, 1) });
   const inS = interpolate(local, [0.0, 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   const bandTop = H * (wide ? 0.30 : 0.275), bandBot = H * (wide ? 0.72 : 0.545);
-  const x0 = W * (wide ? 0.10 : 0.07), x1 = W * (wide ? 0.90 : 0.93);
+  const x0 = W * (wide ? 0.10 : 0.08), x1 = W * (wide ? 0.90 : 0.92);
   const cols = 13, rows = 4;
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <StormDefs />
+      <defs>
+        <clipPath id="seaBandClip">
+          <rect x={x0} y={bandTop} width={x1 - x0} height={bandBot - bandTop} />
+        </clipPath>
+      </defs>
       {/* the water */}
       <rect x={x0} y={bandTop} width={x1 - x0} height={bandBot - bandTop} fill="url(#seaBand)" opacity={inS} />
       {/* the moon on the water, so the grid has something to look at */}
@@ -77,7 +85,8 @@ export const Seabed: React.FC<{ start: number }> = ({ start }) => {
         ))}
       </g>
       {/* the search grid, sweeping: the whole pattern moves, so it reads as a pass and not a map */}
-      <g opacity={inS} transform={`translate(${sweep * W * 0.16} 0)`}>
+      <g opacity={inS} clipPath="url(#seaBandClip)">
+        <g transform={`translate(${sweep * (x1 - x0)} 0)`}>
         {Array.from({ length: cols }, (_, i) => {
           const x = x0 + ((x1 - x0) * i) / (cols - 1);
           return <line key={`v${i}`} x1={x} y1={bandTop} x2={x} y2={bandBot} stroke={rgba(theme.cream, 0.18)} strokeWidth={2} />;
@@ -86,9 +95,10 @@ export const Seabed: React.FC<{ start: number }> = ({ start }) => {
           const y = bandTop + ((bandBot - bandTop) * i) / rows;
           return <line key={`h${i}`} x1={x0} y1={y} x2={x1} y2={y} stroke={rgba(theme.cream, 0.18)} strokeWidth={2} />;
         })}
+        </g>
       </g>
       {/* the leading edge of the pass, the one gold object */}
-      <line x1={x0 + (x1 - x0) * (0.5 + sweep * 0.5)} y1={bandTop} x2={x0 + (x1 - x0) * (0.5 + sweep * 0.5)} y2={bandBot}
+      <line x1={x0 + (x1 - x0) * (0.5 + sweep * 0.32)} y1={bandTop} x2={x0 + (x1 - x0) * (0.5 + sweep * 0.32)} y2={bandBot}
         stroke={rgba(theme.hero, 0.55)} strokeWidth={3} />
       <line x1={x0} y1={bandTop} x2={x1} y2={bandTop} stroke={rgba(theme.cream, 0.34)} strokeWidth={3} />
       <line x1={x0} y1={bandBot} x2={x1} y2={bandBot} stroke={rgba(theme.cream, 0.34)} strokeWidth={3} />
