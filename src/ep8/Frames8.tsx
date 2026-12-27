@@ -88,10 +88,12 @@ export const Trade: React.FC<{ start: number }> = ({ start }) => {
   const B = (wide ? 230 : 172) * U;
   const xs = wide ? [W * 0.36, W * 0.54, W * 0.72] : [W * 0.325, W * 0.55, W * 0.775];
   const labelX = W * (wide ? 0.145 : 0.055);
-  const yShape = H * (wide ? 0.205 : 0.255);
-  const yBase = H * (wide ? 0.45 : 0.475);
-  const gMax = (wide ? 235 : 190) * U;
-  const wMax = (wide ? 170 : 140) * U;
+  /* the wide column is taller than the portrait one, so the shapes sit higher and the
+     baseline lower: at the portrait numbers the glass bars grew up into the shapes */
+  const yShape = H * (wide ? 0.155 : 0.255);
+  const yBase = H * (wide ? 0.52 : 0.475);
+  const gMax = (wide ? 200 : 190) * U;
+  const wMax = (wide ? 150 : 140) * U;
   const barW = (wide ? 150 : 118) * U;
   const cols = [
     { glass: 0.69, weight: 1.0, label: "CIRCLE" },
