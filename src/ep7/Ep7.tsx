@@ -18,7 +18,7 @@ const useSec = () => {
   return frame / fps;
 };
 
-export const Ep7: React.FC = () => {
+export const Ep7: React.FC<{ muteAudio?: boolean }> = ({ muteAudio }) => {
   const { W, H } = useCanvas();
   const { theme, L } = useLook();
   const sec = useSec();
@@ -41,8 +41,13 @@ export const Ep7: React.FC = () => {
       case "date1956":
         return <Date1956 start={beat.s} />;
       case "window":
-        /* the same component that opened the episode, so the return is a real return */
-        return <DetailWindow start={beat.s - 0.2} />;
+        /* the same component that opened the episode, so the return is a real return;
+           portrait pushes it in, because a 16:9 drawing of the window is small on a phone */
+        return (
+          <AbsoluteFill style={{ transform: wide ? undefined : "scale(1.34)", transformOrigin: "50% 44%" }}>
+            <DetailWindow start={beat.s - 0.2} />
+          </AbsoluteFill>
+        );
       case "twopanes":
         return <Panes start={beat.s} mode="one" />;
       case "gap":
@@ -87,7 +92,9 @@ export const Ep7: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: v.base, overflow: "hidden" }}>
       <Fonts />
-      <Audio src={staticFile("ep7_min.flac")} />
+      {/* the chunks render silent and the minute's own flac is muxed over them, so the
+          joins carry no drift and the audio never goes through the renderer */}
+      {muteAudio ? null : <Audio src={staticFile("ep7_min.flac")} />}
 
       <AbsoluteFill style={{
         background: `

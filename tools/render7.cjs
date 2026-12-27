@@ -14,24 +14,26 @@ const { selectComposition, renderStill, renderMedia } = require("@remotion/rende
 (async () => {
 const [, , mode, comp, a, b] = process.argv;
 const CHROME = "/usr/bin/google-chrome";
+const BINS = "/opt/instinct/media/bin";   // the compositor package ships a partial ffmpeg
 const entry = path.resolve("src/ep7/index7.ts");
 fs.rmSync("node_modules/.cache", { recursive: true, force: true });
 
+const inputProps = { muteAudio: true };
 const serveUrl = await bundle({ entryPoint: entry, onProgress: () => {} });
-const composition = await selectComposition({ serveUrl, id: comp, browserExecutable: CHROME });
+const composition = await selectComposition({ serveUrl, id: comp, inputProps, browserExecutable: CHROME });
 console.log("composition", comp, composition.width + "x" + composition.height, composition.durationInFrames);
 
 if (mode === "stills") {
   fs.mkdirSync(b, { recursive: true });
   for (const f of a.split(",").map(Number)) {
     const out = path.join(b, "f" + f + ".png");
-    await renderStill({ serveUrl, composition, output: out, frame: f,
+    await renderStill({ serveUrl, composition, inputProps, output: out, frame: f,
       browserExecutable: CHROME, imageFormat: "png", overwrite: true, scale: 0.5 });
     console.log("still", out);
   }
 } else if (mode === "still") {
   await renderStill({
-    serveUrl, composition, output: b, frame: Number(a),
+    serveUrl, composition, inputProps, output: b, frame: Number(a),
     browserExecutable: CHROME, imageFormat: "png", overwrite: true, scale: 0.5,
   });
   console.log("still", b);
@@ -48,7 +50,7 @@ if (mode === "stills") {
     const from = i * 100, to = Math.min(from + 99, composition.durationInFrames - 1);
     const st = Date.now();
     await renderMedia({
-      serveUrl, composition, outputLocation: tmp,
+      serveUrl, composition, inputProps, outputLocation: tmp,
       frameRange: [from, to], codec: "h264", crf: 16,
       imageFormat: "jpeg", jpegQuality: 95, concurrency: 1,
       browserExecutable: CHROME, overwrite: true,

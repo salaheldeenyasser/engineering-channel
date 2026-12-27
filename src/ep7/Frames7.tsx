@@ -62,14 +62,14 @@ export const Panes: React.FC<{ start: number; mode: PaneMode }> = ({ start, mode
   const U = unit(W, H);
   const wide = W > H;
   const cy = H * (wide ? 0.44 : 0.40);
-  const paneH = (wide ? 400 : 520) * U;
-  const t = (wide ? 34 : 40) * U;          // one pane's thickness
+  const paneH = (wide ? 540 : 690) * U;
+  const t = (wide ? 52 : 64) * U;          // one pane's thickness
   const cx = W / 2;
 
   const open = mode === "one" ? 0
     : mode === "gap" ? interpolate(local, [0.1, 1.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: E })
       : mode === "fill" ? 1.35 : 1;
-  const gapW = (wide ? 60 : 54) * U * (0.35 + 0.65 * open) * (mode === "fill" ? 1.0 + 0.35 * interpolate(local, [0.2, 1.4], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: E }) : 1);
+  const gapW = (wide ? 74 : 62) * U * (0.35 + 0.65 * open) * (mode === "fill" ? 1.0 + 0.35 * interpolate(local, [0.2, 1.4], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: E }) : 1);
   const second = mode === "one" ? 0 : interpolate(local, [0.0, 0.55], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: O });
 
   const outerL = cx - gapW / 2 - t, innerL = cx + gapW / 2;
@@ -107,6 +107,12 @@ export const Panes: React.FC<{ start: number; mode: PaneMode }> = ({ start, mode
         <rect x={outerL + t} y={cy - paneH / 2} width={Math.max(0, gapW)} height={paneH}
           fill={rgba(theme.hero, 0.05 + 0.16 * (mode === "fill" ? interpolate(local, [0.2, 1.4], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : flow * 0.5))} />
       ) : null}
+
+      {/* the frame the panes sit in, in section: skin outside, reveal inside */}
+      {[outerL - t * 1.7, innerL + t * 1.0].map((fx, i) => (
+        <rect key={i} x={fx} y={cy - paneH / 2 - 18 * U} width={t * 0.7} height={paneH + 36 * U} rx={10 * U}
+          fill={rgba("#2B3740", 0.96)} stroke={rgba(theme.metalLo ?? theme.skin.lo, 0.85)} strokeWidth={3} />
+      ))}
 
       {/* the outer pane: it bows outward under the load and cracks when it fails */}
       <g opacity={1}>
@@ -162,10 +168,10 @@ export const Panes: React.FC<{ start: number; mode: PaneMode }> = ({ start, mode
       {flow > 0 && mode === "outward" ? (
         <g opacity={flow}>
           {[-1, 0, 1].map((k) => (
-            <line key={k} x1={innerL + t / 2} y1={holeY} x2={innerL + t + (wide ? 130 : 110) * U} y2={holeY + k * 46 * U}
+            <line key={k} x1={innerL + t / 2} y1={holeY} x2={W * 0.755} y2={holeY + k * 46 * U}
               stroke={rgba(theme.cream, 0.55)} strokeWidth={3} strokeDasharray="10 14" />
           ))}
-          <text x={innerL + t + (wide ? 150 : 128) * U} y={holeY + 10 * U} fontFamily="CapBold" fontSize={capP(W, H, wide ? 32 : 26)}
+          <text x={W * 0.755} y={holeY + (wide ? 108 : 96) * U} textAnchor="middle" fontFamily="CapBold" fontSize={capP(W, H, wide ? 30 : 24)}
             fill={rgba(theme.cream, 0.7)}>NOT INTO THE CABIN</text>
         </g>
       ) : null}
@@ -173,11 +179,21 @@ export const Panes: React.FC<{ start: number; mode: PaneMode }> = ({ start, mode
       {/* the gap, measured: a dimension line that opens with the panes */}
       {mode === "gap" || mode === "fill" ? (
         <g opacity={second}>
-          <line x1={outerL + t} y1={cy + paneH / 2 + 34 * U} x2={outerL + t + gapW} y2={cy + paneH / 2 + 34 * U} stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
-          <line x1={outerL + t} y1={cy + paneH / 2 + 24 * U} x2={outerL + t} y2={cy + paneH / 2 + 44 * U} stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
-          <line x1={outerL + t + gapW} y1={cy + paneH / 2 + 24 * U} x2={outerL + t + gapW} y2={cy + paneH / 2 + 44 * U} stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
-          <text x={outerL + t + gapW / 2} y={cy + paneH / 2 + 78 * U} textAnchor="middle" fontFamily="CapBold"
+          <line x1={outerL + t} y1={cy - paneH / 2 - 40 * U} x2={outerL + t + gapW} y2={cy - paneH / 2 - 40 * U} stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
+          <line x1={outerL + t} y1={cy - paneH / 2 - 50 * U} x2={outerL + t} y2={cy - paneH / 2 - 30 * U} stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
+          <line x1={outerL + t + gapW} y1={cy - paneH / 2 - 50 * U} x2={outerL + t + gapW} y2={cy - paneH / 2 - 30 * U} stroke={rgba(theme.cream, 0.8)} strokeWidth={3} />
+          <text x={outerL + t + gapW / 2} y={cy - paneH / 2 - 62 * U} textAnchor="middle" fontFamily="CapBold"
             fontSize={capP(W, H, wide ? 32 : 26)} letterSpacing="0.28em" fill={rgba(theme.cream, 0.85)}>GAP</text>
+        </g>
+      ) : null}
+
+      {/* the two panes named, so the load path is never ambiguous */}
+      {second > 0 ? (
+        <g opacity={second}>
+          <text x={outerL + t - 4 * U} y={cy + paneH / 2 + 56 * U} textAnchor="end" fontFamily="CapBold"
+            fontSize={capP(W, H, wide ? 32 : 26)} letterSpacing="0.24em" fill={rgba(theme.cream, 0.9)}>OUTER</text>
+          <text x={innerL + t + 6 * U} y={cy + paneH / 2 + 56 * U} textAnchor="start" fontFamily="CapBold"
+            fontSize={capP(W, H, wide ? 32 : 26)} letterSpacing="0.24em" fill={rgba(theme.cream, 0.9)}>INNER</text>
         </g>
       ) : null}
     </svg>
@@ -210,9 +226,9 @@ export const HolePane: React.FC<{ start: number; mode: HoleMode }> = ({ start, m
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <defs>
         <linearGradient id="paneFace" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0%" stopColor="#3E5F72" />
-          <stop offset="52%" stopColor="#26414F" />
-          <stop offset="100%" stopColor="#132530" />
+          <stop offset="0%" stopColor="#2C4350" />
+          <stop offset="52%" stopColor="#1A2C36" />
+          <stop offset="100%" stopColor="#0B141A" />
         </linearGradient>
         <radialGradient id="paneLit" cx="34%" cy="26%" r="72%">
           <stop offset="0%" stopColor="rgba(200,220,232,0.30)" />
@@ -229,7 +245,12 @@ export const HolePane: React.FC<{ start: number; mode: HoleMode }> = ({ start, m
         </clipPath>
       </defs>
       <rect x={cx - S / 2} y={cy - S / 2} width={S} height={S} rx={10 * U} fill="url(#paneFace)"
-        stroke={rgba(theme.cream, 0.35)} strokeWidth={3} />
+        stroke={rgba(theme.cream, 0.3)} strokeWidth={3} />
+      {/* the pane has an edge: a bevel just inside the frame and a shadow under it */}
+      <rect x={cx - S / 2 + 9 * U} y={cy - S / 2 + 9 * U} width={S - 18 * U} height={S - 18 * U} rx={6 * U}
+        fill="none" stroke={rgba("#DCEBFF", 0.16)} strokeWidth={3} />
+      <rect x={cx - S / 2 + 14 * U} y={cy - S / 2 + 14 * U} width={S - 28 * U} height={S - 28 * U} rx={4 * U}
+        fill="none" stroke={rgba("#000000", 0.35)} strokeWidth={2} />
       <g clipPath="url(#paneClip)">
         <rect x={cx - S / 2} y={cy - S / 2} width={S} height={S} fill="url(#paneLit)" />
         {/* the fog band that the breather hole is there to lift */}
@@ -264,15 +285,18 @@ export const HolePane: React.FC<{ start: number; mode: HoleMode }> = ({ start, m
         </g>
       ) : null}
 
-      {/* the fingertip: pressed over the hole from the cabin side, and nothing happens */}
+      {/* the fingertip: a rounded finger pressed over the hole from the cabin side, and
+          nothing happens, which is the whole point of the beat */}
       {press > 0 ? (
         <g opacity={press} transform={`translate(${(1 - press) * (wide ? 220 : 180) * U} 0)`}>
-          <path d={`M${cx + r + 6 * U} ${cy - (wide ? 74 : 62) * U} q${(wide ? 120 : 100) * U} ${(wide ? 8 : 6) * U} ${(wide ? 150 : 126) * U} ${(wide ? 74 : 62) * U}
-            L${cx + r + (wide ? 300 : 250) * U} ${cy + (wide ? 120 : 100) * U} L${cx + r + (wide ? 300 : 250) * U} ${cy - (wide ? 190 : 160) * U}
-            L${cx + r + 6 * U} ${cy - (wide ? 190 : 160) * U} Z`}
-            fill={rgba("#1B2228", 0.97)} stroke={rgba(theme.cream, 0.5)} strokeWidth={3} />
-          <text x={cx + r + (wide ? 96 : 80) * U} y={cy - (wide ? 96 : 80) * U} fontFamily="CapBold"
-            fontSize={capP(W, H, wide ? 30 : 24)} letterSpacing="0.22em" fill={rgba(theme.cream, 0.6)}>FINGER</text>
+          <ellipse cx={cx + r + 8 * U} cy={cy + (wide ? 8 : 6) * U} rx={(wide ? 26 : 22) * U} ry={(wide ? 20 : 17) * U}
+            fill={rgba("#000000", 0.45)} />
+          <rect x={cx + r + 4 * U} y={cy - (wide ? 66 : 56) * U} width={(wide ? 330 : 280) * U} height={(wide ? 132 : 112) * U}
+            rx={(wide ? 62 : 52) * U} fill={rgba("#1E262C", 0.98)} stroke={rgba(theme.cream, 0.45)} strokeWidth={3} />
+          <rect x={cx + r + 4 * U} y={cy - (wide ? 66 : 56) * U} width={(wide ? 120 : 100) * U} height={(wide ? 132 : 112) * U}
+            rx={(wide ? 62 : 52) * U} fill={rgba("#39454D", 0.55)} />
+          <text x={cx + r + (wide ? 150 : 128) * U} y={cy - (wide ? 92 : 78) * U} fontFamily="CapBold"
+            fontSize={capP(W, H, wide ? 30 : 24)} letterSpacing="0.22em" fill={rgba(theme.cream, 0.7)}>FINGER</text>
         </g>
       ) : null}
     </svg>
@@ -318,7 +342,7 @@ export const HoleLabel: React.FC<{ start: number }> = ({ start }) => {
    inside the same frame so the corners it wastes can be shaded. */
 type OutlineMode = "draw" | "settle" | "waste";
 
-export const Outline: React.FC<{ start: number; mode: OutlineMode }> = ({ start }) => {
+export const Outline: React.FC<{ start: number; mode: OutlineMode }> = ({ start, mode }) => {
   const { W, H } = useCanvas();
   const { theme } = useLook();
   const local = useLocal(start);
