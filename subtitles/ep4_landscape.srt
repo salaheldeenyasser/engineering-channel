@@ -1,9 +1,9 @@
 1
-00:00:00,000 --> 00:00:00,900
-It was a better one. Second of May, 1953.
+00:00:00,000 --> 00:00:01,100
+1953.
 
 2
-00:00:01,900 --> 00:00:04,900
+00:00:01,520 --> 00:00:04,900
 One year to the day after the first passenger flight.
 
 3

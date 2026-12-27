@@ -39,9 +39,11 @@ const beat = (
 ): Beat => ({ id, s, e, pattern, scene, pages: parse(caption), number });
 
 export const BEATS4: Beat[] = [
-  // the tail of minute 3's closing date card, carried so the cut at 3:00 has no seam
-  beat(48, -3.08, 0.90, "P5", "better", "It was a *better* one. |Second of May, *1953*.", "2 May 1953"),
-  beat(49, 1.90, 4.90, "P5", "yearpair", "One *year* to the day |after the first |passenger flight.", "two dates"),
+  // the tail of minute 3's closing date card. The narration says one word here ("1953") and
+  // then stops, so the card carries one word: holding the whole two-sentence card over the
+  // cut showed text whose first half had already been said in minute 3.
+  beat(48, -3.08, 1.10, "P5", "better", "*1953*.", "2 May 1953"),
+  beat(49, 1.52, 4.90, "P5", "yearpair", "One *year* to the day |after the first |passenger flight.", "two dates"),
   beat(50, 4.90, 9.40, "P6", "storm", "A Comet takes off |from Calcutta into ||a *thunderstorm* |and comes apart."),
   beat(51, 10.40, 13.30, "P5", "count43", "Forty-three people. |That one was |not *fatigue*.", "43"),
   beat(52, 14.00, 17.50, "P3", "gust", "That one was the *weather*, ||and how the airplane |was flown through it."),
