@@ -237,7 +237,7 @@ export const Ep2: React.FC = () => {
 
       <AbsoluteFill style={{
         transform: capOff
-          ? `translateX(${-drift}px) translateY(${H * 0.07}px) scale(1.1)`
+          ? `translateX(${-drift}px) translateY(${H * 0.07}px) scale(0.99)`
           : `translateX(${-drift}px)`,
         transformOrigin: "50% 50%",
       }}>

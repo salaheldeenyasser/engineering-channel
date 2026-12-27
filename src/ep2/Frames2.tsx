@@ -142,9 +142,11 @@ export const FirstJet: React.FC<{ start: number }> = ({ start }) => {
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <SheetDefs />
       {/* the runway band */}
-      <rect x={-40} y={bandY} width={W + 80} height={4} fill={rgba(theme.cream, 0.18)} />
+      {/* the runway runs inside the frame in the wide cut; at full width its end dots sat 24 px
+          from the left edge, which read as clipped even though nothing was */}
+      <rect x={wide ? W * 0.06 : -40} y={bandY} width={wide ? W * 0.88 : W + 80} height={4} fill={rgba(theme.cream, 0.18)} />
       {Array.from({ length: 14 }, (_, i) => (
-        <circle key={i} cx={20 + i * (W / 14)} cy={bandY + 2} r={3} fill={rgba("#FFE9B8", 0.6)} />
+        <circle key={i} cx={(wide ? W * 0.06 : 20) + i * ((wide ? W * 0.88 : W) / 14)} cy={bandY + 2} r={3} fill={rgba("#FFE9B8", 0.6)} />
       ))}
       <g transform={`translate(${W * (0.18 + (wide ? 0.34 : 0.26) * roll)} ${bandY - 54 * U})`}>
         <Comet len={(wide ? 680 : 480) * U} fill={rgba("#DCE6EC", 0.95)} hi="#FFFFFF" />
@@ -206,9 +208,9 @@ export const WindowRow: React.FC<{ start: number }> = ({ start }) => {
       <SheetDefs />
       <g transform={`translate(${W / 2} ${H * (wide ? 0.46 : 0.44)})`}>
         {/* the fuselage skin, so the windows are openings in something rather than floating boxes */}
-        <rect x={(wide ? -W / 2 - 40 : -410 * U)} y={-104 * U} width={(wide ? W + 80 : 820 * U)} height={208 * U} rx={wide ? 0 : 64 * U} fill={rgba("#2A333B", 0.98)}
-          stroke={rgba("#D6E4EC", wide ? 0.35 : 0.5)} strokeWidth={3} />
-        <rect x={(wide ? -W / 2 - 40 : -410 * U)} y={-104 * U} width={(wide ? W + 80 : 820 * U)} height={208 * U} rx={wide ? 0 : 64 * U} fill="none" stroke={rgba(theme.hero, 0.12)} strokeWidth={10} />
+        <rect x={(wide ? -W * 0.44 : -410 * U)} y={-104 * U} width={(wide ? W * 0.88 : 820 * U)} height={208 * U} rx={64 * U} fill={rgba("#2A333B", 0.98)}
+          stroke={rgba("#D6E4EC", 0.5)} strokeWidth={3} />
+        <rect x={(wide ? -W * 0.44 : -410 * U)} y={-104 * U} width={(wide ? W * 0.88 : 820 * U)} height={208 * U} rx={64 * U} fill="none" stroke={rgba(theme.hero, 0.12)} strokeWidth={10} />
         {Array.from({ length: N }, (_, i) => {
           const on = interpolate(local, [0.25 + i * 0.13, 0.45 + i * 0.13], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
           const x = ((wide ? -400 : -300) + i * (wide ? 100 : 74)) * U;
