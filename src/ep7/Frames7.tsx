@@ -166,13 +166,23 @@ export const Panes: React.FC<{ start: number; mode: PaneMode }> = ({ start, mode
       ) : null}
       {/* the null result: lines leaving the cabin side and stopping dead, not blowing in */}
       {flow > 0 && mode === "outward" ? (
-        <g opacity={flow}>
-          {[-1, 0, 1].map((k) => (
-            <line key={k} x1={innerL + t / 2} y1={holeY} x2={W * 0.755} y2={holeY + k * 46 * U}
-              stroke={rgba(theme.cream, 0.55)} strokeWidth={3} strokeDasharray="10 14" />
-          ))}
-          <text x={W * 0.755} y={holeY + (wide ? 108 : 96) * U} textAnchor="middle" fontFamily="CapBold" fontSize={capP(W, H, wide ? 40 : 24)}
-            fill={rgba(theme.cream, 0.7)}>NOT INTO THE CABIN</text>
+        <g>
+          <g opacity={flow}>
+            {[-1, 0, 1].map((k) => (
+              <line key={k} x1={innerL + t / 2} y1={holeY} x2={W - (wide ? 120 : 64) * U - (wide ? 300 : 215) * U} y2={holeY + k * 46 * U}
+                stroke={rgba(theme.cream, 0.78)} strokeWidth={4} strokeDasharray="12 12" />
+            ))}
+          </g>
+          {/* the leaders ride the flow, but the label does not: it is at full strength within
+              0.4 s of the beat opening, so it reads at any sampled frame. Cream at 0.96, the
+              label size off capP, and a dark stroke behind it so it holds over the lit panel. */}
+          <text x={W - (wide ? 120 : 64) * U} y={holeY + (wide ? 70 : 46) * U} textAnchor="end" fontFamily="CapBold"
+            fontSize={capP(W, H, wide ? 32 : 26)} letterSpacing="0.18em"
+            opacity={interpolate(local, [0.1, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+            fill={rgba(theme.cream, 0.96)} stroke={rgba("#000000", 0.65)} strokeWidth={6} paintOrder="stroke">
+            <tspan x={W - (wide ? 120 : 64) * U} dy={0}>NOT INTO</tspan>
+            <tspan x={W - (wide ? 120 : 64) * U} dy={(wide ? 42 : 44) * U}>THE CABIN</tspan>
+          </text>
         </g>
       ) : null}
 
