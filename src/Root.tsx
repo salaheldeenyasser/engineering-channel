@@ -10,6 +10,7 @@ import lookB4W from "./looks/b4w.json";
 import { Ep1 } from "./ep1/Ep1";
 import { Ep2 } from "./ep2/Ep2";
 import { Ep3 } from "./ep3/Ep3";
+import { Ep6 } from "./ep6/Ep6";
 
 const A: React.FC = () => (
   <LookProvider look={lookA}>
@@ -61,6 +62,18 @@ const Minute3: React.FC = () => (
   </LookProvider>
 );
 
+const Minute6: React.FC = () => (
+  <LookProvider look={lookB4 as unknown as typeof lookA}>
+    <Ep6 />
+  </LookProvider>
+);
+
+const Minute6Wide: React.FC = () => (
+  <LookProvider look={lookB4W as unknown as typeof lookA}>
+    <Ep6 />
+  </LookProvider>
+);
+
 const Minute3Wide: React.FC = () => (
   <LookProvider look={lookB4W as unknown as typeof lookA}>
     <Ep3 />
@@ -84,6 +97,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Ep2Wide" component={Minute2Wide} durationInFrames={1800} fps={30} width={1920} height={1080} />
     <Composition id="Ep3" component={Minute3} durationInFrames={1800} fps={30} width={1080} height={1920} />
     <Composition id="Ep3Wide" component={Minute3Wide} durationInFrames={1800} fps={30} width={1920} height={1080} />
+    <Composition id="Ep6" component={Minute6} durationInFrames={1800} fps={30} width={1080} height={1920} />
+    <Composition id="Ep6Wide" component={Minute6Wide} durationInFrames={1800} fps={30} width={1920} height={1080} />
     <Composition id="ProofB4" component={B4} durationInFrames={840} fps={30} width={1080} height={1920} />
   </>
 );
