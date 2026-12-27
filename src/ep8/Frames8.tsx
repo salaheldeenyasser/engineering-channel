@@ -129,8 +129,9 @@ export const Trade: React.FC<{ start: number }> = ({ start }) => {
             </g>
             {/* glass, up from the baseline */}
             <rect x={xs[i] - barW / 2} y={yBase - gh} width={barW} height={gh} fill={rgba(col, win ? 0.92 : 0.42)} />
-            {/* weight, down from it */}
-            <rect x={xs[i] - barW / 2} y={yBase} width={barW} height={wh} fill={rgba(col, win ? 0.55 : 0.3)} />
+            {/* weight, down from it: a narrower hollow bar, so the two rows never read as one */}
+            <rect x={xs[i] - barW * 0.31} y={yBase + 10 * U} width={barW * 0.62} height={wh}
+              fill={rgba(col, win ? 0.34 : 0.14)} stroke={rgba(col, win ? 0.95 : 0.55)} strokeWidth={3} />
             <text x={xs[i]} y={yBase + wMax + (wide ? 58 : 56) * U} textAnchor="middle" fontFamily="CapBold"
               fontSize={capP(W, H, wide ? 40 : 30)} letterSpacing="0.16em" fill={rgba(col, win ? 1 : 0.8)}>{c.label}</text>
           </g>
@@ -156,7 +157,7 @@ export const Seventy: React.FC<{ start: number }> = ({ start }) => {
   const wide = W > H;
   const ww = (wide ? 600 : 520) * U, wh = ww * RATIO.hOverW, rr = ww * RATIO.rOverW;
   const cx = W / 2, cy = H * (wide ? 0.30 : 0.315);
-  const x0 = W * (wide ? 0.16 : 0.12), x1 = W * (wide ? 0.84 : 0.88);
+  const x0 = W * (wide ? 0.16 : 0.12), x1 = W * (wide ? 0.84 : 0.855);
   const y = H * (wide ? 0.66 : 0.545);
   const run = ease(local, 0.35, 2.9, 0, 1, Easing.bezier(0.3, 0.1, 0.25, 1));
   const settle = ease(local, 0.1, 0.9, 0, 1, OUT);
@@ -235,9 +236,9 @@ export const Claim: React.FC<{ start: number; rig?: boolean }> = ({ start, rig =
       {/* the mark the test made */}
       <g opacity={land}>
         <line x1={markX} y1={y - (wide ? 74 : 56) * U} x2={markX} y2={y + (wide ? 54 : 40) * U} stroke={rgba(theme.hero, 0.95)} strokeWidth={5} />
-        <text x={markX} y={y - (wide ? 96 : 74) * U} textAnchor="middle" fontFamily="NumAnton"
-          fontSize={capP(W, H, wide ? 108 : 84)} fill={rgba(theme.hero, 0.98)}>16,000</text>
-        <text x={markX} y={y - (wide ? 172 : 140) * U} textAnchor="middle" fontFamily="CapBold"
+        <text x={markX} y={y - (wide ? 92 : 72) * U} textAnchor="middle" fontFamily="NumAnton"
+          fontSize={capP(W, H, wide ? 116 : 92)} fill={rgba(theme.hero, 0.98)}>16,000</text>
+        <text x={markX} y={y - (wide ? 186 : 154) * U} textAnchor="middle" fontFamily="CapBold"
           fontSize={capP(W, H, wide ? 34 : 26)} letterSpacing="0.24em" fill={rgba(theme.cream, 0.85)}>CYCLES</text>
       </g>
       {/* the article that made it, seated under the number */}
@@ -264,7 +265,7 @@ export const Lesson: React.FC<{ start: number; mode: "elba" | "naples" | "lesson
   const local = useLocal(start);
   const U = unit(W, H);
   const wide = W > H;
-  const x0 = W * (wide ? 0.16 : 0.12), x1 = W * (wide ? 0.84 : 0.88);
+  const x0 = W * (wide ? 0.16 : 0.12), x1 = W * (wide ? 0.84 : 0.855);
   const y = H * (wide ? 0.46 : 0.44);
   const MAX = 16000;
   const px = (v: number) => x0 + ((x1 - x0) * v) / MAX;
@@ -327,7 +328,7 @@ export const Pair: React.FC<{ start: number; stamp: boolean; opacity?: number }>
   const inB = ease(local, 0.35, 1.25, 0, 1, OUT);
   const pulse = stamp ? 1 + 0.055 * Math.sin((local - 0.6) * 5.4) : 1;
   const stampIn = stamp ? ease(local, 0.55, 1.05, 0, 1, SOFT) : 0;
-  const fw = len * 1.18, fh = len * 0.34;
+  const fw = len * 1.18, fh = len * 0.40;
 
   const posA = wide ? { x: W * 0.29, y: H * 0.46 } : { x: W * 0.5, y: H * 0.245 };
   const posB = wide ? { x: W * 0.71, y: H * 0.46 } : { x: W * 0.5, y: H * 0.435 };
@@ -563,9 +564,9 @@ export const Prove: React.FC<{ start: number }> = ({ start }) => {
           stroke={rgba(theme.cream, 0.9 * crossA)} strokeWidth={6} strokeLinecap="round" />
         {/* the cabin that never was */}
         {cabin(cabX[1], false)}
-        <path d={`M${cabX[1] + R * 1.0} ${cabY + R * 0.05} l${R * 0.42} ${R * 0.5} l${R * 0.95} ${-R * 1.15}`}
-          fill="none" stroke={rgba(theme.hero, 0.98)} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round"
-          strokeDasharray={`${R * 2.6}`} strokeDashoffset={`${R * 2.6 * (1 - tick)}`} />
+        <path d={`M${cabX[1] - R * 0.58} ${cabY + R * 0.02} l${R * 0.44} ${R * 0.44} l${R * 0.9} ${-R * 0.92}`}
+          fill="none" stroke={rgba(theme.hero, 0.98)} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round"
+          strokeDasharray={`${R * 2.4}`} strokeDashoffset={`${R * 2.4 * (1 - tick)}`} />
       </g>
     </svg>
   );

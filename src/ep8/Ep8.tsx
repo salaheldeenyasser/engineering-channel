@@ -62,7 +62,9 @@ export const Ep8: React.FC = () => {
       case "fair":
         return <Pair start={beat.s} stamp={false} />;
       case "over":
-        return <Gauge start={beat.s} mode="over" />;
+        /* the needle has to be past the rule mark by the time the caption says so, and it
+           reaches 2.0 inside the beat rather than on its last frame */
+        return <Gauge start={beat.s - 0.55} mode="over" />;
       case "stamped":
         return <Pair start={beat.s} stamp />;
       case "inherit":
