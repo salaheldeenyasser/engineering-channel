@@ -106,7 +106,7 @@ export const Softer: React.FC<{ start: number }> = ({ start }) => {
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0 }}>
       <SheetDefs />
       {!cut ? (
-        <g transform={`translate(${W / 2} ${H * (wide ? 0.46 : 0.44)}) scale(${slack})`}>
+        <g transform={`translate(${W / 2} ${H * (wide ? 0.48 : 0.44)}) scale(${slack * (wide ? 2.3 : 1)})`}>
           <circle r={240 * U} fill="none" stroke={rgba(theme.cream, 0.5)} strokeWidth={5} strokeDasharray="10 8" />
           <circle r={228 * U} fill={rgba("#141C22", 0.85)} />
           {Array.from({ length: 4 }, (_, r) =>

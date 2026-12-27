@@ -69,8 +69,8 @@ const Cabin: React.FC<{ start: number; mode: "bigger" | "cycle" | "wave" | "memb
   const sec = useSec();
   const local = sec - start;
   const wide = W > H;
-  const cy = H * (wide ? 0.46 : 0.44);
-  const scale = wide ? 1.5 : 0.92;
+  const cy = H * (wide ? 0.50 : 0.44);
+  const scale = wide ? 1.46 : 0.92;
 
   // one breath, reused by every mode
   const breath = (t0: number, dur: number) =>
@@ -250,7 +250,10 @@ export const Ep2: React.FC = () => {
       <Grade />
 
       {beat.counter !== undefined ? (
-        <Counter value={beat.counter} label={beat.counter === 1 ? "CYCLE" : "CYCLES"} pop={beat.s + 2.62} show={beat.s + 2.45} />
+        /* the wide section is taller than the portrait one, so the counter takes the frame's
+           top right corner in the wide cut instead of the card's portrait corner */
+        <Counter value={beat.counter} label={beat.counter === 1 ? "CYCLE" : "CYCLES"} pop={beat.s + 2.62} show={beat.s + 2.45}
+          pos={wide ? { top: H * 0.045, right: W * 0.04 } : undefined} />
       ) : null}
 
       {L.captions !== false && sec >= beat.s - 0.02 && sec <= beat.e ? <Captions beat={beat} /> : null}
