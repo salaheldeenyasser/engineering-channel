@@ -15,6 +15,8 @@ import { Ep5 } from "./ep5/Ep5";
 import { Ep6 } from "./ep6/Ep6";
 import { Ep7 } from "./ep7/Ep7";
 import { Ep8 } from "./ep8/Ep8";
+import { threeCompositions } from "./three";
+import { threeDemo } from "./three/ThreeDemo";
 
 const A: React.FC = () => (
   <LookProvider look={lookA}>
@@ -147,5 +149,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ProofB" component={B} durationInFrames={840} fps={30} width={1080} height={1920} />
     <Composition id="ProofB2" component={B2} durationInFrames={840} fps={30} width={1080} height={1920} />
     <Composition id="ProofB4" component={B4} durationInFrames={840} fps={30} width={1080} height={1920} />
+
+    {/* The Three.js layer's worked example: the atrium in depth, both formats, from one
+        scene definition. It is a capability demo, not a minute: no episode composition
+        uses it, so episode 1 and the minutes in progress are untouched. */}
+    {threeCompositions(threeDemo, { id: "ThreeDemo" })}
   </>
 );

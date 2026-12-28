@@ -21,8 +21,11 @@ never a crop of the landscape one.
 - `tools/` — the resumable chunk renderers (`render_minute.sh`, and
   `render_minute8.sh` for minute 8's 1936 frames), `render7.mjs` for minute 7, and
   the margin measurement scripts.
-- `docs/` — the shot list for the full episode, the script, the style card and the
-  minute build guide.
+- `src/three/` — the Three.js layer: a scene rendered inside a Remotion composition and
+  driven by the frame number, for shots that need real depth. `docs/three-layer.md` has the
+  pattern, the determinism rules and the WebGL flags the CLI render needs.
+- `docs/` — the shot list for the full episode, the script, the style card, the
+  minute build guide and the Three.js layer.
 - `subtitles/` — the landscape subtitle tracks, one `.srt` per minute.
 
 ## Compositions
@@ -33,6 +36,7 @@ Every minute is registered twice, once per format, plus the whole episode:
 | --- | --- | --- |
 | `Ep1` … `Ep8` | 1080x1920 | each minute, captions on (the shorts build) |
 | `Ep1Wide` … `Ep8Wide` | 1920x1080 | each minute, no burned-in captions |
+| `ThreeDemo` / `ThreeDemoWide` | 1080x1920 / 1920x1080 | the Three.js layer's worked example, 60 frames |
 | `Episode` | 1080x1920 | the eight minutes in order, 14,536 frames |
 | `EpisodeWide` | 1920x1080 | the eight minutes in order, 14,536 frames |
 
