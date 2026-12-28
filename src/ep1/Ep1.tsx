@@ -243,7 +243,7 @@ export const Ep1: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: v.base, overflow: "hidden" }}>
       <Fonts />
-      <Audio src={staticFile("ep1_min.wav")} />
+      <Audio src={staticFile("ep1_min.flac")} />
 
       {/* layer 1: the night, two lights, warm over cool */}
       <AbsoluteFill style={{

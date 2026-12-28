@@ -1,0 +1,63 @@
+1
+00:00:00,820 --> 00:00:03,880
+They tested that fuselage harder than the rules asked.
+
+2
+00:00:04,420 --> 00:00:08,120
+The rules said squeeze it to one and a third times working pressure.
+
+3
+00:00:08,640 --> 00:00:13,580
+They squeezed it to twice. Then they did something that made sense at the time.
+
+4
+00:00:14,080 --> 00:00:16,080
+They took that same fuselage,
+
+5
+00:00:16,160 --> 00:00:19,270
+the one they had just squeezed to twice its working pressure,
+
+6
+00:00:19,350 --> 00:00:21,490
+and used it for the fatigue test.
+
+7
+00:00:21,570 --> 00:00:24,870
+Pump it up, let it down, again and again,
+
+8
+00:00:25,240 --> 00:00:30,140
+and count until it cracks. It cracked at sixteen thousand cycles.
+
+9
+00:00:30,800 --> 00:00:34,740
+The design target was ten thousand. Sixteen thousand was a pass.
+
+10
+00:00:35,340 --> 00:00:38,580
+A comfortable pass. There was one problem.
+
+11
+00:00:39,380 --> 00:00:43,160
+Squeezing metal past its yield point does not just test it.
+
+12
+00:00:43,360 --> 00:00:46,080
+It changes it. It cold-works it.
+
+13
+00:00:46,260 --> 00:00:50,980
+And cold-worked aluminium at that corner was tougher than the aluminium in the airplanes
+
+14
+00:00:51,060 --> 00:00:53,080
+that were about to be sold.
+
+15
+00:00:53,640 --> 00:00:56,520
+The test article was not a production airplane anymore.
+
+16
+00:00:56,920 --> 00:01:00,000
+It was a better one. Second of May, 1953.
