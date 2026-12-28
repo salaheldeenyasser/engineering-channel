@@ -1,3 +1,5 @@
+> **Before building motion in any minute, read [Motion rules for a 60-second scene](motion-rules-60-second.md).** Use its scene-scale staging, motion layers and material cues; do not transplant interface-animation timings or curves into a minute-long illustrated scene.
+
 # Building one minute of the episode
 
 A minute is 1800 frames at 30 fps: 60 s of episode time, cut from the mix at that minute's
